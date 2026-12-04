@@ -58,9 +58,13 @@ test('sidebar navigation, active states, history, and collapse', async ({ page }
     await link.click();
     await expect(page).toHaveURL(item.path);
     await expect(link).toHaveAttribute('aria-current', 'page');
-    // Phase 02 implemented /courses and Phase 03 /planner; the other modules are placeholders.
+    // Courses, planner and examinations have implemented workspaces.
     if (item.path === '/courses')
       await expect(page.getByRole('heading', { level: 1, name: 'My Courses' })).toBeVisible();
+    else if (item.path === '/examinations')
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Examination preparation' }),
+      ).toBeVisible();
     else if (item.path === '/planner')
       await expect(page.getByRole('heading', { level: 1, name: 'Academic Planner' })).toBeVisible();
     else if (item.path !== '/dashboard')
@@ -112,8 +116,8 @@ test('course destinations and unknown routes have clear states', async ({ page }
   await expect(page).toHaveURL('/dashboard');
   await page.goto('/');
   await expect(page).toHaveURL('/dashboard');
-  await page.goto('/examinations');
-  await expect(page).toHaveURL('/exams');
+  await page.goto('/exams');
+  await expect(page).toHaveURL('/examinations');
 });
 
 test('search, notifications, profile, and theme persistence', async ({ page }) => {

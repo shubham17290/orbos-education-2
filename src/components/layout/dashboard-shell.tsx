@@ -26,9 +26,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     navigation.find((item) => item.path === pathname)?.label ??
     (pathname.startsWith('/courses/')
       ? 'My Courses'
-      : pathname.startsWith('/planner/')
-        ? 'Study Planner'
-        : 'Page not found');
+      : pathname.startsWith('/examinations/')
+        ? 'Examinations'
+        : pathname.startsWith('/planner/')
+          ? 'Study Planner'
+          : 'Page not found');
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.classList.toggle('dark', theme === 'dark');

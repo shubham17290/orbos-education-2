@@ -1,8 +1,14 @@
-import { BookOpen, Check, ClipboardList, Clock3 } from 'lucide-react';
+import { BookOpen, Check, ClipboardList, Clock3, GraduationCap } from 'lucide-react';
 import { recentActivity } from '../../data/dashboard';
 import { SectionHeading, TextAction, type FeatureNotice } from '../ui/primitives';
 const icons = { check: Check, clock: Clock3, book: BookOpen, assignment: ClipboardList };
-export function RecentActivity({ onNotice }: { onNotice: (notice: FeatureNotice) => void }) {
+export function RecentActivity({
+  onNotice,
+  preparationActivity,
+}: {
+  onNotice: (notice: FeatureNotice) => void;
+  preparationActivity?: string;
+}) {
   return (
     <section className="panel recent-panel">
       <SectionHeading
@@ -23,6 +29,18 @@ export function RecentActivity({ onNotice }: { onNotice: (notice: FeatureNotice)
         }
       />
       <ol className="timeline">
+        {preparationActivity && (
+          <li>
+            <span className="timeline-icon purple">
+              <GraduationCap size={15} />
+            </span>
+            <div>
+              <h3>Examination preparation updated</h3>
+              <p>{preparationActivity}</p>
+            </div>
+            <span className="activity-time">This session</span>
+          </li>
+        )}
         {recentActivity.map((activity) => {
           const Icon = icons[activity.icon as keyof typeof icons];
           return (

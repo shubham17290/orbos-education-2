@@ -151,3 +151,18 @@ documented in [`design-system.md`](design-system.md).
 | 5 | Self-hosted Geist via the `geist` package | No build-time network fetch; consistent typography |
 | 6 | Feature modules with ESLint-enforced public APIs | Scalability and clear ownership |
 | 7 | Defer Supabase, React Hook Form and Playwright packages | Avoid unused dependencies until a feature needs them |
+
+## Phase 04 frontend composition addendum
+
+The canonical examination segment is now `/examinations`; legacy `/exams`
+redirects to it. Dashboard layout mounts the existing CoursesProvider and the new
+ExaminationsProvider once, preserving shared in-memory identifiers across client
+navigation. These frontend seed/state modules are intentionally not the future
+server-only repository implementation described above. Reload resets samples.
+The examination feature composes dashboard primitives using data/slot props,
+keeping those primitives independent of feature state.
+
+See [examination management](examination-management.md) for schemas, ownership,
+normalized state, shared UI and the explicit Phase 03 planner adapter boundary.
+The real planner implementation is not present in this checkpoint; actual planner
+session/calendar integration remains outstanding, not silently simulated.

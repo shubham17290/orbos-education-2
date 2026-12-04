@@ -3,6 +3,7 @@ import { DashboardShell } from '@/components/layout/dashboard-shell';
 import { CoursesProvider } from '@/features/courses';
 import { PlannerProvider } from '@/features/planner';
 import '@/styles.css';
+import { ExaminationsProvider } from '@/features/exams';
 
 /**
  * Workspace layout. The in-memory feature stores are mounted here (rather
@@ -17,7 +18,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
     <Suspense fallback={<p className="p-8 text-muted-foreground">Opening your workspace…</p>}>
       <CoursesProvider>
         <PlannerProvider>
-          <DashboardShell>{children}</DashboardShell>
+          <ExaminationsProvider>
+            <DashboardShell>{children}</DashboardShell>
+          </ExaminationsProvider>
         </PlannerProvider>
       </CoursesProvider>
     </Suspense>

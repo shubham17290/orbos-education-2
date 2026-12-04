@@ -21,10 +21,12 @@ describe("domain registry", () => {
     }
   });
 
-  it("tracks delivery state: courses (Phase 02) and planner (Phase 03) in progress, the rest planned", () => {
+  it("tracks delivery state: courses, planner and exams in progress, assignments planned", () => {
     expect(getDomain("courses").status).toBe("in-progress");
+    expect(getDomain("exams").status).toBe("in-progress");
+    expect(getDomain("exams").href).toBe("/examinations");
     expect(getDomain("planner").status).toBe("in-progress");
-    for (const id of ["exams", "assignments"] as const) {
+    for (const id of ["assignments"] as const) {
       expect(getDomain(id).status).toBe("planned");
     }
   });

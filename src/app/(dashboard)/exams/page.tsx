@@ -1,4 +1,5 @@
-import { UpcomingModule } from '@/components/dashboard/module-states';
-export default function ModulePage() {
-  return <UpcomingModule title="Examinations" />;
+import { redirect } from 'next/navigation';
+/** Keep Phase 00 links working at the new canonical examination workspace. */
+export default function ExamsAlias() {
+  redirect('/examinations');
 }
