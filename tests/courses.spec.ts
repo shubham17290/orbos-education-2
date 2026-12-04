@@ -406,6 +406,11 @@ test('course pages and dialogs have no detectable accessibility violations', asy
     document.documentElement.dataset.theme = 'dark';
     document.documentElement.classList.add('dark');
   });
+  // Links animate colour/background (0.16s). Scanning mid-transition samples
+  // interpolated colours and fails intermittently, so wait for them to settle.
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((animation) => animation.finished)),
+  );
   results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
   expect(results.violations, 'dark theme').toEqual([]);
 });
