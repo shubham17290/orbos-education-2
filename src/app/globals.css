@@ -1,0 +1,197 @@
+/* ==========================================================================
+   Orb Education — global styling foundation
+   Tailwind CSS v4 (CSS-first configuration). Design tokens live here as CSS
+   custom properties and are exposed to Tailwind through `@theme inline`.
+   Conventions: docs/architecture/overview.md → "Design foundation".
+   ========================================================================== */
+
+@import "tailwindcss";
+
+/* Class-based dark mode: add `.dark` to <html> (theme switcher arrives in a
+   later phase). `.dark` scoped tokens are already defined below. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* --------------------------------------------------------------------------
+   1. Semantic color tokens (OKLCH). Components must use these semantic names
+      (bg-background, text-muted-foreground, border-border, …) — never raw
+      palette colors — so light/dark and Orb OS theming work automatically.
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --background: oklch(0.99 0.002 270);
+  --foreground: oklch(0.18 0.02 270);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.02 270);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.02 270);
+
+  /* Brand — Orb indigo */
+  --primary: oklch(0.51 0.2 275);
+  --primary-foreground: oklch(0.99 0.005 275);
+
+  /* Neutrals */
+  --secondary: oklch(0.96 0.008 270);
+  --secondary-foreground: oklch(0.24 0.03 270);
+  --muted: oklch(0.96 0.006 270);
+  --muted-foreground: oklch(0.5 0.02 270);
+  --accent: oklch(0.95 0.02 275);
+  --accent-foreground: oklch(0.3 0.08 275);
+
+  /* Status */
+  --destructive: oklch(0.58 0.22 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --success: oklch(0.6 0.15 155);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.78 0.15 75);
+  --warning-foreground: oklch(0.25 0.05 75);
+  --info: oklch(0.62 0.14 235);
+  --info-foreground: oklch(0.99 0 0);
+
+  /* Lines & focus */
+  --border: oklch(0.91 0.008 270);
+  --input: oklch(0.91 0.008 270);
+  --ring: oklch(0.51 0.2 275);
+
+  /* Domain accents — one per functional domain, used for identification
+     (icons, tags, chart series), never as large background fills. */
+  --domain-courses: oklch(0.55 0.19 275);
+  --domain-planner: oklch(0.6 0.13 195);
+  --domain-exams: oklch(0.62 0.18 25);
+  --domain-assignments: oklch(0.65 0.15 145);
+
+  /* Radius scale base */
+  --radius: 0.625rem;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.15 0.015 270);
+  --foreground: oklch(0.96 0.005 270);
+  --card: oklch(0.19 0.018 270);
+  --card-foreground: oklch(0.96 0.005 270);
+  --popover: oklch(0.19 0.018 270);
+  --popover-foreground: oklch(0.96 0.005 270);
+
+  --primary: oklch(0.68 0.16 275);
+  --primary-foreground: oklch(0.15 0.02 275);
+
+  --secondary: oklch(0.25 0.02 270);
+  --secondary-foreground: oklch(0.94 0.005 270);
+  --muted: oklch(0.24 0.018 270);
+  --muted-foreground: oklch(0.7 0.015 270);
+  --accent: oklch(0.27 0.04 275);
+  --accent-foreground: oklch(0.94 0.02 275);
+
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --success: oklch(0.7 0.15 155);
+  --success-foreground: oklch(0.15 0.02 155);
+  --warning: oklch(0.8 0.14 75);
+  --warning-foreground: oklch(0.2 0.04 75);
+  --info: oklch(0.7 0.13 235);
+  --info-foreground: oklch(0.15 0.02 235);
+
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.68 0.16 275);
+
+  --domain-courses: oklch(0.7 0.15 275);
+  --domain-planner: oklch(0.74 0.11 195);
+  --domain-exams: oklch(0.72 0.15 25);
+  --domain-assignments: oklch(0.76 0.13 145);
+}
+
+/* --------------------------------------------------------------------------
+   2. Tailwind theme bridge — makes tokens available as utilities
+      (e.g. `bg-primary`, `text-domain-exams`, `rounded-lg`, `font-sans`).
+   -------------------------------------------------------------------------- */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-domain-courses: var(--domain-courses);
+  --color-domain-planner: var(--domain-planner);
+  --color-domain-exams: var(--domain-exams);
+  --color-domain-assignments: var(--domain-assignments);
+
+  /* Radius scale derived from a single base value */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  /* Typography — Geist loaded locally via next/font (see app/layout.tsx) */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* --------------------------------------------------------------------------
+   3. Base layer
+   -------------------------------------------------------------------------- */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-tight text-balance;
+  }
+
+  p {
+    @apply text-pretty;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
