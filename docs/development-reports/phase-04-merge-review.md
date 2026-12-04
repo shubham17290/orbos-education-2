@@ -16,3 +16,18 @@
   18 examination and 10 actual planner regression tests.
 - GitHub reports no hosted checks/reviews for this PR; the above are executed local
   checks, not GitHub CI claims.
+
+## Follow-up: overlapping PR #6
+
+PR #6 independently resolved the same Phase 03/04 integration after PR #4 was
+already merged. Its history was merged into the active session branch, resolving
+conflicts in favor of the existing equivalent provider/navigation/format coverage
+while retaining its clearer examination connection text, adapter error wording,
+and accessibility-test transition wait. Existing merge-review documentation is
+preserved. No planner adapter implementation was added.
+
+Reverification: `npm run verify` passed (201 unit tests, TypeScript, ESLint and
+production build); both targeted browser tests passed (course accessibility and
+examination planner-unavailable messaging); format/whitespace checks passed. The
+full 56-test browser suite previously passed during PR #4 integration; this
+follow-up reran the two affected browser checks, not the complete suite.

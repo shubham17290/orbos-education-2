@@ -53,13 +53,13 @@ export function PreparationPlanner() {
           <div>
             <strong>Academic Planner connection pending</strong>
             <p>
-              The Academic Planner is available, but examination preparation is not yet connected to
-              its session and calendar actions. Examination dates and revision milestones are ready
-              to expose to it, but no calendar event or study session has been created. This
-              limitation does not prevent syllabus, practice, mock, or revision tracking.
+              Examination preparation is not yet linked to the Academic Planner, so no calendar
+              event or study session has been created from here. You can plan sessions directly in
+              the planner. This limitation does not prevent syllabus, practice, mock, or revision
+              tracking.
             </p>
             <Link className="text-action" href="/planner">
-              Open current planner route
+              Open the Academic Planner
             </Link>
           </div>
         </div>
