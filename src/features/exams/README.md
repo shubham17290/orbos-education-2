@@ -8,8 +8,9 @@
 > adapter is still **not connected**; study-session/calendar linkage remains
 > outstanding, not delivered by this merge review.
 
-**Status:** Phase 04 frontend implemented and verified; actual Phase 03 planner
-connection pending because its implementation is absent from this checkout.
+**Status:** Phase 04 frontend implemented and verified. The Academic Planner
+(Phase 03) is now on `main`, but the `ExaminationPlannerAdapter` port is not
+wired to it yet, so examination preparation cannot create planner sessions.
 
 **Routes:** `/examinations`, `/examinations/[examId]`; legacy `/exams` redirects.
 
