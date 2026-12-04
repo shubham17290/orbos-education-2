@@ -1,16 +1,16 @@
 import { Suspense, type ReactNode } from 'react';
 import { DashboardShell } from '@/components/layout/dashboard-shell';
 import { CoursesProvider } from '@/features/courses';
-import { ExaminationsProvider } from '@/features/exams';
 import { PlannerProvider } from '@/features/planner';
 import '@/styles.css';
+import { ExaminationsProvider } from '@/features/exams';
 
 /**
  * Workspace layout. The in-memory feature stores are mounted here (rather
- * than per route) so Course Management, the Academic Planner and Examination
- * Preparation share ONE course store: planner subjects/sessions/milestones and
- * examination syllabi reference the same courses and topics, and completing a
- * topic from either module is visible in My Courses immediately. State survives client-side navigation and is reset
+ * than per route) so Course Management and the Academic Planner share ONE
+ * course store: planner subjects, sessions and milestones reference the same
+ * courses and topics, and completing a topic from the planner is visible in
+ * My Courses immediately. State survives client-side navigation and is reset
  * on a full reload — nothing is persisted yet.
  */
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {

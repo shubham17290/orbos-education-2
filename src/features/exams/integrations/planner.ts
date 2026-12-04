@@ -59,7 +59,7 @@ export function schedulePreparation(
       error: {
         code: 'CONFLICT',
         message:
-          'Examination preparation is not yet linked to the Academic Planner. No session was created.',
+          'Academic Planner integration is not available in this checkout. No session was created.',
       },
     };
   const parsed = preparationRequestSchema.safeParse(request);
