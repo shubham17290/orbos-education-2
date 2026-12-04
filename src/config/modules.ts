@@ -66,10 +66,10 @@ export const domains: readonly DomainDefinition[] = [
     id: "exams",
     name: "Examination Preparation",
     summary: "Exams, syllabus coverage, revision plans and practice tracking.",
-    href: "/exams",
+    href: "/examinations",
     icon: GraduationCap,
     accentClassName: "text-domain-exams",
-    status: "planned",
+    status: "in-progress",
   },
   {
     id: "assignments",

@@ -1,4 +1,4 @@
-import { DashboardOverview } from '@/components/dashboard/dashboard-overview';
+import { ExaminationDashboard } from '@/features/exams';
 export default function DashboardPage() {
-  return <DashboardOverview />;
+  return <ExaminationDashboard />;
 }
