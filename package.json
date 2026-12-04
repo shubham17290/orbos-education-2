@@ -16,8 +16,8 @@
     "test:watch": "vitest",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
     "test:e2e": "npm run build && playwright test",
-    "format": "prettier --write \"src/components/dashboard/**/*.tsx\" \"src/components/layout/{dashboard-*,header,sidebar}.tsx\" src/components/ui/primitives.tsx \"src/data/**/*.ts\" src/lib/theme.ts src/styles.css \"tests/**/*.ts\" playwright.config.ts \"src/app/(dashboard)\" \"src/features/courses/**/*.{ts,tsx,css}\"",
-    "format:check": "prettier --check \"src/components/dashboard/**/*.tsx\" \"src/components/layout/{dashboard-*,header,sidebar}.tsx\" src/components/ui/primitives.tsx \"src/data/**/*.ts\" src/lib/theme.ts src/styles.css \"tests/**/*.ts\" playwright.config.ts \"src/app/(dashboard)\" \"src/features/courses/**/*.{ts,tsx,css}\""
+    "format": "prettier --write \"src/components/dashboard/**/*.tsx\" \"src/components/layout/{dashboard-*,header,sidebar}.tsx\" src/components/ui/primitives.tsx \"src/data/**/*.ts\" src/lib/theme.ts src/styles.css \"tests/**/*.ts\" playwright.config.ts \"src/app/(dashboard)\" \"src/features/courses/**/*.{ts,tsx,css}\" \"src/features/exams/**/*.{ts,tsx,css}\" \"src/components/ui/{workspace-dialog,form-field,confirm-dialog,empty-state}.tsx\"",
+    "format:check": "prettier --check \"src/components/dashboard/**/*.tsx\" \"src/components/layout/{dashboard-*,header,sidebar}.tsx\" src/components/ui/primitives.tsx \"src/data/**/*.ts\" src/lib/theme.ts src/styles.css \"tests/**/*.ts\" playwright.config.ts \"src/app/(dashboard)\" \"src/features/courses/**/*.{ts,tsx,css}\" \"src/features/exams/**/*.{ts,tsx,css}\" \"src/components/ui/{workspace-dialog,form-field,confirm-dialog,empty-state}.tsx\""
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

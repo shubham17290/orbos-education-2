@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import { ArrowUpRight, Clock3 } from 'lucide-react';
 import Link from 'next/link';
 import { activities } from '../../data/dashboard';
 import { SectionHeading } from '../ui/primitives';
-export function UpcomingActivities() {
+export function UpcomingActivities({ examinations }: { examinations?: ReactNode }) {
   return (
     <section className="panel upcoming-panel">
       <SectionHeading
@@ -43,6 +44,7 @@ export function UpcomingActivities() {
           </article>
         ))}
       </div>
+      {examinations}
       <div className="panel-bottom">
         <span className="live-dot" /> A clear plan makes space for great work.
       </div>

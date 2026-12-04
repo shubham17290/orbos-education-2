@@ -93,3 +93,14 @@ src/features/<feature>/
 | Tests                   | `*.test.ts(x)` next to the source  | `utils.test.ts`               |
 | E2E specs               | `e2e/<flow>.spec.ts`               | `e2e/create-course.spec.ts`   |
 | Route segments          | lowercase, kebab-case, plural nouns| `/courses/[courseId]`         |
+
+## Phase 04 additions
+
+`features/exams` now contains components, schemas, inferred types, pure analytics,
+course-link reconciliation, sample data, centralized in-memory state, an optional
+planner integration port, styles and focused tests. The examination routes use its
+public API. `components/ui` owns the promoted dialog/field/confirmation/empty-state
+primitives; course paths re-export them for compatibility. Dashboard layout is the
+single owner of the shared course/examination providers. See
+[examination management](examination-management.md) for detailed boundaries and the
+pending real Academic Planner handoff.

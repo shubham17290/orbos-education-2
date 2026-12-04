@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useDashboardNotice } from '../layout/dashboard-context';
 import { WelcomeSection } from './welcome-section';
 import { OverviewStats } from './overview-stats';
@@ -9,7 +10,15 @@ import { WeeklyStudyChart } from './weekly-study-chart';
 import { RecentActivity } from './recent-activity';
 import { AcademicProgress } from './academic-progress';
 
-export function DashboardOverview() {
+export function DashboardOverview({
+  examinations,
+  examinationProgress,
+  preparationActivity,
+}: {
+  examinations?: ReactNode;
+  examinationProgress?: number;
+  preparationActivity?: string;
+}) {
   const onNotice = useDashboardNotice();
   return (
     <>
@@ -17,10 +26,10 @@ export function DashboardOverview() {
       <OverviewStats />
       <CourseOverview onNotice={onNotice} />
       <div className="dashboard-two-column">
-        <UpcomingActivities />
+        <UpcomingActivities examinations={examinations} />
         <WeeklyStudyChart onNotice={onNotice} />
-        <RecentActivity onNotice={onNotice} />
-        <AcademicProgress />
+        <RecentActivity onNotice={onNotice} preparationActivity={preparationActivity} />
+        <AcademicProgress examinationProgress={examinationProgress} />
       </div>
     </>
   );

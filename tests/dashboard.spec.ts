@@ -55,6 +55,10 @@ test('sidebar navigation, active states, history, and collapse', async ({ page }
     // Phase 02 implemented /courses; every other module is still a future-phase placeholder.
     if (item.path === '/courses')
       await expect(page.getByRole('heading', { level: 1, name: 'My Courses' })).toBeVisible();
+    else if (item.path === '/examinations')
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Examination preparation' }),
+      ).toBeVisible();
     else if (item.path !== '/dashboard')
       await expect(
         page.locator('.module-page:visible').getByText('COMING IN A FUTURE PHASE'),
@@ -104,8 +108,8 @@ test('course destinations and unknown routes have clear states', async ({ page }
   await expect(page).toHaveURL('/dashboard');
   await page.goto('/');
   await expect(page).toHaveURL('/dashboard');
-  await page.goto('/examinations');
-  await expect(page).toHaveURL('/exams');
+  await page.goto('/exams');
+  await expect(page).toHaveURL('/examinations');
 });
 
 test('search, notifications, profile, and theme persistence', async ({ page }) => {

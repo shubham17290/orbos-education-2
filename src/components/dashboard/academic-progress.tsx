@@ -1,7 +1,7 @@
 import { Info } from 'lucide-react';
 import { academicProgress } from '../../data/dashboard';
 import { ProgressBar, SectionHeading } from '../ui/primitives';
-export function AcademicProgress() {
+export function AcademicProgress({ examinationProgress }: { examinationProgress?: number }) {
   return (
     <section className="panel academic-panel">
       <SectionHeading
@@ -21,9 +21,22 @@ export function AcademicProgress() {
                 <i className={`legend-dot ${item.tone}`} />
                 {item.label}
               </span>
-              <strong>{item.value}%</strong>
+              <strong>
+                {item.label === 'Examination Preparation' && examinationProgress !== undefined
+                  ? examinationProgress
+                  : item.value}
+                %
+              </strong>
             </div>
-            <ProgressBar value={item.value} label={item.label} tone={item.tone} />
+            <ProgressBar
+              value={
+                item.label === 'Examination Preparation' && examinationProgress !== undefined
+                  ? examinationProgress
+                  : item.value
+              }
+              label={item.label}
+              tone={item.tone}
+            />
           </div>
         ))}
       </div>
