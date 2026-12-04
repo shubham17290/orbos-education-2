@@ -14,6 +14,7 @@ import {
  * derive from it rather than hard-coding paths.
  *
  * `status` reflects delivery state — "planned" domains have no business workflows yet; UI preview routes may exist.
+ * "in-progress" domains have working UI workflows but are not yet complete (e.g. no persistence).
  */
 export const DOMAIN_IDS = [
   "courses",
@@ -48,7 +49,8 @@ export const domains: readonly DomainDefinition[] = [
     href: "/courses",
     icon: BookOpen,
     accentClassName: "text-domain-courses",
-    status: "planned",
+    // Phase 02: frontend workflows with an in-memory session store; no persistence yet.
+    status: "in-progress",
   },
   {
     id: "planner",

@@ -1,4 +1,5 @@
-import { UpcomingModule } from '@/components/dashboard/module-states';
-export default function ModulePage() {
-  return <UpcomingModule title="My Courses" />;
+import { CoursesWorkspace } from '@/features/courses';
+
+export default function CoursesPage() {
+  return <CoursesWorkspace />;
 }
