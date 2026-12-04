@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { navigation } from '../src/data/dashboard';
+import { courses, navigation } from '../src/data/dashboard';
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-04T12:00:00Z'));
@@ -52,7 +52,10 @@ test('sidebar navigation, active states, history, and collapse', async ({ page }
     await link.click();
     await expect(page).toHaveURL(item.path);
     await expect(link).toHaveAttribute('aria-current', 'page');
-    if (item.path !== '/dashboard')
+    // Phase 02 implemented /courses; every other module is still a future-phase placeholder.
+    if (item.path === '/courses')
+      await expect(page.getByRole('heading', { level: 1, name: 'My Courses' })).toBeVisible();
+    else if (item.path !== '/dashboard')
       await expect(
         page.locator('.module-page:visible').getByText('COMING IN A FUTURE PHASE'),
       ).toBeVisible();
@@ -75,14 +78,25 @@ test('course destinations and unknown routes have clear states', async ({ page }
   const hrefs = await page
     .getByRole('link', { name: /^Continue learning/ })
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
-  for (const href of hrefs) {
+  expect(hrefs).toHaveLength(courses.length);
+  // Phase 02 replaced the placeholder with the real course page (same ids and topic counts).
+  for (const [index, href] of hrefs.entries()) {
     await page.goto(href);
-    await expect(page.getByText('ILLUSTRATIVE COURSE', { exact: true })).toBeVisible();
-    await expect(page.getByText('No learning progress is saved.', { exact: false })).toBeVisible();
+    const course = courses[index]!;
+    await expect(page.getByRole('heading', { level: 1, name: course.name })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Course information' })).toContainText(
+      `Completed topics${course.completed}`,
+    );
+    await expect(
+      page.getByText('nothing is saved permanently', { exact: false }).first(),
+    ).toBeVisible();
   }
   // Streamed notFound() responses may retain HTTP 200 after headers are sent.
   await page.goto('/courses/unknown');
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
+  // Course ids resolve in the browser (session-created courses), so unknown ids get an in-page state.
+  await expect(page.getByRole('heading', { name: 'We couldn’t find that course' })).toBeVisible();
+  await page.goto('/unknown-page');
   await expect(page.getByRole('heading', { name: 'Let’s get you back on track.' })).toBeVisible();
   const unknownPage = await page.goto('/unknown');
   expect(unknownPage?.status()).toBe(404);
