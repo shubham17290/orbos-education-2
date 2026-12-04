@@ -1,10 +1,11 @@
 # Feature: Academic Planning & Study Schedules
 
-**Status:** planned — module boundary established in Phase 00; no implementation yet.
+**Status:** implemented in Phase 03 (frontend-only, in-memory). See
+[`docs/architecture/academic-planner.md`](../../../docs/architecture/academic-planner.md).
 
 **Responsibility:** Academic terms, goals, study sessions and recurring weekly schedules.
 
-**Route segment (planned):** `/planner`  ·  **Accent token:** `--domain-planner`
+**Route segment:** `/planner` (+ `/calendar`, `/sessions`, `/subjects`, `/schedule`, `/milestones`, `/progress`)  ·  **Accent token:** `--domain-planner`
 
 See [`../README.md`](../README.md) for the internal folder convention and
 [`docs/requirements/module-scope.md`](../../../docs/requirements/module-scope.md)

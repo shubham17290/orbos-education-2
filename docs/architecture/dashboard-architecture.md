@@ -18,7 +18,7 @@ src/app/
     dashboard/page.tsx               Seven-section dashboard composition
     courses/page.tsx                 Upcoming course workspace
     courses/[courseId]/page.tsx      Sample-course destinations
-    planner/page.tsx                 Upcoming academic planning
+    planner/**/page.tsx              Academic Planner (Phase 03, 7 sections)
     exams/page.tsx                   Phase 00 canonical examination route
     examinations/page.tsx            Compatibility redirect to /exams
     assignments/page.tsx             Upcoming assignments

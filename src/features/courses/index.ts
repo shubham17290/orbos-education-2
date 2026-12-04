@@ -9,12 +9,25 @@ export { CoursesWorkspace } from './components/courses-workspace';
 export { CoursesProvider } from './state/courses-provider';
 export { useCourses } from './state/courses-context';
 export { createSampleState, sampleCourseIds } from './data/sample-data';
+export { CATEGORY_LABELS, COURSE_CATEGORIES } from './constants';
+
+/*
+ * Shared UI primitives, re-exported for the Academic Planner (Phase 03) so
+ * dialogs, forms, confirmations and the session disclosure look and behave
+ * identically across features instead of being duplicated.
+ */
+export { ConfirmDialog } from './components/confirm-dialog';
+export { CourseDialog as FeatureFormDialog } from './components/course-dialog';
+export { EmptyState } from './components/empty-state';
+export { FormField, fieldA11y } from './components/form-field';
+export { SessionNote } from './components/session-note';
 export {
   calculatePercent,
   getCourseProgress,
   getLibraryStats,
   getSectionProgress,
 } from './lib/progress';
+export type { ToastTone } from './state/courses-context';
 export type {
   Course,
   CourseCategory,
