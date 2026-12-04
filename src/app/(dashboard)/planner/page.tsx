@@ -1,4 +1,5 @@
-import { UpcomingModule } from '@/components/dashboard/module-states';
-export default function ModulePage() {
-  return <UpcomingModule title="Study Planner" />;
+import { PlannerOverview } from '@/features/planner';
+
+export default function PlannerPage() {
+  return <PlannerOverview />;
 }

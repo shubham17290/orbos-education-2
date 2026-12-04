@@ -59,7 +59,8 @@ export const domains: readonly DomainDefinition[] = [
     href: "/planner",
     icon: CalendarClock,
     accentClassName: "text-domain-planner",
-    status: "planned",
+    // Phase 03: frontend workflows with an in-memory session store; no persistence yet.
+    status: "in-progress",
   },
   {
     id: "exams",

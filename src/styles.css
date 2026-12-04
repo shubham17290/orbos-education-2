@@ -628,6 +628,10 @@ p {
 .banner-link:hover {
   color: #183c23;
 }
+a.banner-link {
+  width: fit-content;
+  text-decoration: none;
+}
 .learning-illustration {
   width: 340px;
   position: absolute;

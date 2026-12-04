@@ -1,11 +1,15 @@
 import { useSyncExternalStore } from 'react';
 import { ArrowUpRight, CalendarDays, Plus } from 'lucide-react';
+import Link from 'next/link';
+import { usePlanner } from '@/features/planner';
 import type { FeatureNotice } from '../ui/primitives';
 
 const subscribeToDate = () => () => {};
 const currentLocalDate = () => new Date().toLocaleDateString('en-CA');
 
 export function WelcomeSection({ onNotice }: { onNotice: (notice: FeatureNotice) => void }) {
+  // Phase 03: study planning is real now — these controls open the Academic Planner.
+  const planner = usePlanner();
   const isoDate = useSyncExternalStore(subscribeToDate, currentLocalDate, () => null);
   const date = isoDate
     ? new Intl.DateTimeFormat('en', {
@@ -41,18 +45,9 @@ export function WelcomeSection({ onNotice }: { onNotice: (notice: FeatureNotice)
             starts with showing up.
           </h2>
           <p>A focused hour. A new concept. One step closer to your goals.</p>
-          <button
-            className="banner-link"
-            onClick={() =>
-              onNotice({
-                title: 'Make time for your next step',
-                description:
-                  'Study session planning is coming in a future phase. You will be able to choose a course, set a focus, and reserve time for learning.',
-              })
-            }
-          >
+          <Link className="banner-link" href="/planner">
             Let’s plan your day <ArrowUpRight size={16} />
-          </button>
+          </Link>
         </div>
         <LearningIllustration />
       </div>
@@ -73,13 +68,8 @@ export function WelcomeSection({ onNotice }: { onNotice: (notice: FeatureNotice)
         </button>
         <button
           className="button secondary"
-          onClick={() =>
-            onNotice({
-              title: 'Plan a study session',
-              description:
-                'Study scheduling is planned for a future phase. You will be able to select a subject, date, and duration. Nothing is scheduled in this preview.',
-            })
-          }
+          disabled={!planner.ready}
+          onClick={() => planner.openDialog({ kind: 'session-form' })}
         >
           <CalendarDays size={15} />
           Plan Study Session
