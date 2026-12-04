@@ -13,7 +13,7 @@ import {
   Sun,
   UserRound,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { demoProfile } from '../../data/dashboard';
 import type { FeatureNotice } from '../ui/primitives';
 
@@ -30,7 +30,7 @@ export function Header({
   onTheme: () => void;
   onNotice: (notice: FeatureNotice) => void;
 }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   return (
     <header className="header">
       <div className="header-left">
@@ -118,7 +118,7 @@ export function Header({
                 <UserRound size={16} />
                 My profile
               </Dropdown.Item>
-              <Dropdown.Item className="dropdown-item" onSelect={() => navigate('/settings')}>
+              <Dropdown.Item className="dropdown-item" onSelect={() => router.push('/settings')}>
                 <Settings size={16} />
                 Settings
               </Dropdown.Item>

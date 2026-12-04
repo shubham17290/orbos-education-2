@@ -8,7 +8,7 @@ import {
   MoreHorizontal,
 } from 'lucide-react';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { completion, courses } from '../../data/dashboard';
 import { ProgressBar, SectionHeading, type FeatureNotice } from '../ui/primitives';
 const icons = [Cpu, Code2, Database, Code2];
@@ -19,7 +19,7 @@ export function CourseOverview({ onNotice }: { onNotice: (notice: FeatureNotice)
         title="Pick up where you left off"
         subtitle="Your active courses, all in one place."
         action={
-          <Link className="text-action" to="/courses">
+          <Link className="text-action" href="/courses">
             All courses
             <ArrowUpRight size={14} />
           </Link>
@@ -27,7 +27,7 @@ export function CourseOverview({ onNotice }: { onNotice: (notice: FeatureNotice)
       />
       <div className="course-grid">
         {courses.map((course, i) => {
-          const Icon = icons[i];
+          const Icon = icons[i] ?? BookOpen;
           const percent = completion(course.completed, course.total);
           return (
             <article className="course-card" key={course.id}>
@@ -75,7 +75,10 @@ export function CourseOverview({ onNotice }: { onNotice: (notice: FeatureNotice)
                   <BookOpen size={13} />
                   {course.completed}/{course.total} topics
                 </span>
-                <Link to={`/courses/${course.id}`} aria-label={`Continue learning ${course.name}`}>
+                <Link
+                  href={`/courses/${course.id}`}
+                  aria-label={`Continue learning ${course.name}`}
+                >
                   Continue
                   <ArrowRight size={14} />
                 </Link>

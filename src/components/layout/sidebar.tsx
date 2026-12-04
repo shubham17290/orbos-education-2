@@ -6,7 +6,8 @@ import {
   Command,
   Orbit,
 } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
 import { demoProfile, navigation } from '../../data/dashboard';
 import type { FeatureNotice } from '../ui/primitives';
@@ -25,10 +26,12 @@ export function Sidebar({
   onMobileChange,
   onNotice,
 }: SidebarProps) {
+  const pathname = usePathname();
+  const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
   const content = (
     <>
-      <NavLink
-        to="/dashboard"
+      <Link
+        href="/dashboard"
         className="brand"
         onClick={() => onMobileChange(false)}
         aria-label="Orb Education overview"
@@ -40,7 +43,7 @@ export function Sidebar({
           orb <span className="brand-subtitle">EDUCATION</span>
         </span>
         <span className="brand-dot sidebar-label" />
-      </NavLink>
+      </Link>
       <div className="workspace-picker">
         <span className="workspace-icon">
           <Command size={17} />
@@ -60,17 +63,18 @@ export function Sidebar({
             {navigation
               .filter((item) => item.group === group)
               .map(({ label, path, icon: Icon }) => (
-                <NavLink
+                <Link
                   key={path}
-                  to={path}
+                  href={path}
                   title={collapsed ? label : undefined}
                   onClick={() => onMobileChange(false)}
-                  className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                  className={`nav-item ${isActive(path) ? 'active' : ''}`}
+                  aria-current={isActive(path) ? 'page' : undefined}
                 >
                   <Icon size={19} strokeWidth={1.75} />
                   <span className="sidebar-label">{label}</span>
                   {path === '/assistant' && <span className="ai-badge sidebar-label">AI</span>}
-                </NavLink>
+                </Link>
               ))}
           </div>
         ))}

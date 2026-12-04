@@ -1,108 +1,107 @@
 # Orb Education — Dashboard architecture
 
-## Scope and foundation
+## Reconciliation with Phase 00
 
-Phase 01 is a standalone, frontend-only application. The initial checkout contained only a 20-byte README and the initial commit. There was no Phase 00 report, source tree, dependency manifest, configuration, or design foundation to reuse. No existing implementation was replaced.
+The initial Phase 01 checkout at `2452a26` contained only a README, so its first checkpoint used Vite and React Router. When `main` subsequently gained Phase 00 through PR #1 (`edf67b8`), PR #2 conflicted. The resolution **integrates the dashboard into Phase 00's Next.js App Router**, rather than replacing the foundation or keeping two competing applications.
 
-React 19, strict TypeScript, and Vite provide the smallest practical foundation for this phase. React Router provides client-side routes; no Next.js/server framework was introduced because none existed. Lucide supplies consistent icons. Radix Dialog and Dropdown Menu handle modal semantics, focus trapping, Escape dismissal, and keyboard menu navigation. There are no backend, Supabase, authentication, AI, or remote-data dependencies.
+The Phase 00 report, feature boundaries, shared types, Zod environment validation, domain registry, shadcn-style primitives, local Geist fonts, semantic Tailwind tokens, Next configuration, strict TypeScript options, lint rules, and all 11 foundation tests are preserved. Vite's entry/configuration and React Router are removed. See the [resolution report](../development-reports/phase-01-conflict-resolution.md) for the merge audit.
 
-## Structure
+## Structure and routing
 
 ```text
-src/
-  main.tsx                         React entry and browser router
-  styles.css                       Tokens, shared controls, layout, themes, breakpoints
-  data/dashboard.ts                Typed illustrative data and derived metrics
-  components/
-    layout/
-      dashboard-shell.tsx          Shell state, route composition, upcoming module states
-      sidebar.tsx                  Desktop navigation and accessible mobile drawer
-      header.tsx                   Breadcrumb, search, appearance, notifications, profile
-    dashboard/
-      welcome-section.tsx          Welcome, local date, SVG artwork, quick actions
-      overview-stats.tsx            Four consistently styled summary cards
-      course-overview.tsx          Course cards and accessible progress
-      upcoming-activities.tsx      Academic schedule previews
-      weekly-study-chart.tsx       Responsive CSS column chart
-      recent-activity.tsx          Ordered activity timeline
-      academic-progress.tsx        Four-domain progress overview
-    ui/
-      primitives.tsx               ProgressBar, SectionHeading, TextAction, FeatureDialog
+src/app/
+  layout.tsx                         Phase 00 fonts, metadata, global tokens
+  page.tsx                           Redirect to /dashboard
+  not-found.tsx                      Global friendly not-found shell
+  (dashboard)/
+    layout.tsx                       Persistent shell + Suspense boundary
+    dashboard/page.tsx               Seven-section dashboard composition
+    courses/page.tsx                 Upcoming course workspace
+    courses/[courseId]/page.tsx      Sample-course destinations
+    planner/page.tsx                 Upcoming academic planning
+    exams/page.tsx                   Phase 00 canonical examination route
+    examinations/page.tsx            Compatibility redirect to /exams
+    assignments/page.tsx             Upcoming assignments
+    assistant/page.tsx               Upcoming assistant; no AI service
+    settings/page.tsx                Upcoming settings
+    not-found.tsx                    Unknown resources within the shell
+src/components/
+  layout/
+    dashboard-shell.tsx              Persistent navigation, header, modal state
+    dashboard-context.tsx            Shared notice callback for client sections
+    sidebar.tsx                      Desktop links and mobile drawer
+    header.tsx                       Search, notifications, profile, appearance
+    container.tsx                    Preserved Phase 00 layout primitive
+  dashboard/
+    dashboard-overview.tsx           Dashboard composition / notice consumer
+    welcome-section.tsx              Local date, welcome, quick actions, SVG
+    overview-stats.tsx                Derived illustrative statistics
+    course-overview.tsx               Course cards and completion
+    upcoming-activities.tsx          Academic activities
+    weekly-study-chart.tsx           Accessible CSS column chart
+    recent-activity.tsx               Ordered sample timeline
+    academic-progress.tsx            Four academic domains
+    module-states.tsx                Upcoming, sample-course and not-found UI
+  ui/
+    button.tsx, card.tsx, badge.tsx   Preserved Phase 00 primitives
+    primitives.tsx                   Progress, headings, notices, dialogs
+src/data/dashboard.ts                Typed sample records and derived values
+src/lib/theme.ts                     SSR-safe theme preference subscription
+src/styles.css                       Dashboard layout and visual extensions
 ```
 
-## Routes
+Thin App Router pages compose UI. `next/link`, `usePathname`, and `useRouter` handle navigation and history; a second browser router is not mounted. Navigation derives domain paths from Phase 00's `getDomain` registry. `/exams` is canonical, while the initial Phase 01 `/examinations` URL remains a redirect. Active course-detail routes retain their parent sidebar highlight and `aria-current` state.
 
-| Route                | Behavior                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `/`                  | Replaces history entry with `/dashboard`                                             |
-| `/dashboard`         | Complete seven-section overview                                                      |
-| `/courses`           | Explicit upcoming course-workspace state                                             |
-| `/courses/:courseId` | Known sample course: frontend-only learning placeholder; unknown ID: not-found state |
-| `/planner`           | Upcoming Study Planner state                                                         |
-| `/examinations`      | Upcoming Examinations state                                                          |
-| `/assignments`       | Upcoming Assignments state                                                           |
-| `/assistant`         | Upcoming AI Study Assistant state; explicitly no connected AI service                |
-| `/settings`          | Upcoming Settings state; appearance is available from the header/profile menu        |
-| Any other route      | Friendly not-found view with return link                                             |
+The four known course IDs are statically generated. Unknown IDs call Next's `notFound()` and render a safe return path with `noindex`. In a streamed response the HTTP status can remain 200 if headers were already sent; unknown top-level paths return 404. This follows Next's streaming behavior, not an application API response.
 
-`NavLink` provides active styling and `aria-current="page"`, including the parent course link for course-detail placeholders. Page titles and breadcrumbs follow the route. The browser's back/forward history works normally.
+Deployment now uses **Next.js hosting**, not Vite or a standalone SPA rewrite. `npm run build` produces `.next/`; `npm run start` serves the production application. Phase 00's Cache Components, partial prefetching, and Tailwind Turbopack loader remain enabled. `allowedDevOrigins` permits Arena preview hosts without adding an application backend.
 
-Production static hosting **must rewrite non-asset routes to `index.html`** for direct navigation and reloads. Vite's development and preview servers already provide this fallback. The production build is the `dist/` directory; `vite preview` is a local verification server, not a production hosting service.
+## Client/server and state boundaries
 
-## Data boundary
+`DashboardShell` is a client boundary inside a persistent route-group layout. It owns expansion, drawer visibility, and the active feature notice. The dashboard context supplies notice callbacks to client sections; server-rendered upcoming-module pages remain simple compositions. Phase 00's Button is reused for placeholder return links, while its Card and Badge APIs remain available unchanged.
 
-`src/data/dashboard.ts` contains the sample profile, navigation metadata, courses, activities, recent timeline, weekly study hours, and domain progress. Course progress, course count, task count, weekly total (18.5 hours), and overall course progress (49%, equal-weight course average) are derived rather than independently duplicated.
+The theme store uses `useSyncExternalStore` with a deterministic light server snapshot. The browser then reads the stored choice or OS preference, avoiding `window` access during SSR and theme hydration mismatches. It synchronizes both Phase 00's `.dark` class and the dashboard's `data-theme` attribute. Only `orb-theme` is stored. Storage failures retain an in-memory preference. OS and storage changes are subscribed to.
 
-The four course completions are 60%, 36%, 30%, and 70%. Domain planning (68%), exam preparation (33%), and assignment (75%) figures are illustrative constants, **not actual performance measurements**. The period is deliberately fixed at December 7–13, 2026, while the welcome date uses the browser's current local date. Relative recent-event times are static sample copy, not a running activity feed.
+The welcome date also uses a deterministic server fallback and a browser-local date snapshot, so cached HTML never claims an old build-time date. The shell has an explicit Suspense boundary for Next's client navigation hooks and prerendering rules.
 
-A persistent demo-data notice appears on every route. Profile menus, course placeholders, dialogs, and notifications reinforce that no real student account or live records are present. There is no API client, mutation, request handler, or simulated record persistence.
+## Design integration
 
-## State and interactions
+Phase 00's `src/app/globals.css` remains unchanged. Dashboard surfaces, foregrounds, borders, brand, focus-adjacent UI, and muted text are bridged to its semantic tokens. Local aliases use `--dashboard-muted` and `--dashboard-border` to avoid overwriting the foundation's `--muted` surface or `--border` token. Fonts come from Phase 00's self-hosted Geist package.
 
-The shell owns sidebar expansion, mobile drawer visibility, theme, and the active feature notice. Components receive callbacks instead of duplicating modal state.
+The restrained four-tone illustrative charts and local academic SVG remain dashboard extensions. Shared classes cover buttons, cards, badges, progress bars, dialogs, dropdowns, inputs, headings, and upcoming states. Dark mode updates the same foundation tokens. Reduced-motion preferences are honored. No external font/image requests are needed.
 
-- Quick actions and the welcome CTA open explicitly future-facing dialogs. No forms submit records.
-- Course cards navigate to real placeholder routes; their overflow menus explain the sample course.
-- Course/planner links navigate to prepared module routes.
-- Search opens an explanatory dialog with a labeled, disabled search field. No query is accepted or sent.
-- Notifications open an honest empty preview, not fabricated notifications.
-- The profile menu exposes the sample profile, Settings route, appearance switch, and preview explanation.
-- Weekly previous/next buttons explain that only one sample week exists; they do not fabricate other weeks.
-- Recent activity's View all explains the future history feature.
-- Theme initially follows the OS unless a choice is stored; toggling stores only `orb-theme` in local storage. Storage failure is handled gracefully.
-- Theme is available on mobile through the profile menu. Sidebar collapse is session-only, not persisted.
+## Illustrative data boundary
 
-## Visual system
+`src/data/dashboard.ts` centralizes the sample Alex Morgan profile, courses, upcoming activities, study week, timeline, and academic progress. Course count, task count, weekly total (18.5 hours), course completion (60%, 36%, 30%, 70%), and the equal-weight overall course average (49%) are derived.
 
-The visual direction is an editorial, sage-accented workspace: off-white canvas, quiet white cards, thin borders, restrained shadows, compact UI typography, and one serif welcome headline. The educational artwork is a small local inline SVG, not a remote asset. The application has no external font or image requests.
+Planning (68%), examination preparation (33%), and assignments (75%) are illustrative constants, not actual performance measurements. December 7–13, 2026 and the timeline's relative times remain fixed sample data; the welcome date alone reflects the current local date. Global demo labeling and contextual disclosures remain visible.
 
-CSS custom properties define surfaces, text, secondary text, borders, semantic accent palettes, banner colors, and sidebar width. Decorative icon/bar tones are separated from accessible foreground colors. Shared classes cover primary/secondary buttons, cards/panels, badges, navigation, progress bars, dropdowns, dialogs, input fields, section headings, and empty states.
+No API client, mutation, Server Action, Supabase integration, authentication, AI call, CRUD, or simulated academic persistence is introduced. Next's server is the framework host only; routes serve the frontend interface.
 
-Dark appearance overrides the same tokens and accents without an additional theme dependency. Interactions use brief color/opacity transitions and honor `prefers-reduced-motion`.
+## Interactions and accessibility
+
+- Quick actions, welcome CTA, course menus, week controls, and history action open honest future-feature notices.
+- Search opens an explanatory dialog with a labeled disabled input; no query is sent.
+- Notifications show an empty preview. Profile options expose the illustrative profile, Settings, appearance, and preview information.
+- Course Continue links navigate to real sample-course pages.
+- Radix handles modal focus trapping, Escape dismissal, and menu keyboard interactions. Controlled notices restore initiating-control focus, falling back to main content if the trigger has unmounted. The drawer restores its header trigger.
+- Semantic landmarks, a skip link, heading hierarchy, named icon controls, text statuses, progress values, and visible focus are included.
+- The chart's accessible description includes every day's hours and the total. All values are visible without hover.
 
 ## Responsive behavior
 
-- **1440 / 1280 px:** persistent full sidebar; four statistics and four course cards; lower panels in two columns. Manual sidebar collapse expands the content area.
-- **768 px:** compact icon rail, two-column statistics and courses, single-column lower panels, and stacked welcome date. Icon destinations retain accessible names and titles.
-- **390 px:** full sidebar replaced with a modal navigation drawer; compact header; two-column statistics/courses; single-column lower panels. Secondary metadata wraps where necessary.
-- Desktop widths above 1500 px receive additional breathing room, with a maximum content width.
-- Short desktop viewports allow the sidebar to scroll and hide the supplementary tip card.
+| Width          | Behavior                                                                  |
+| -------------- | ------------------------------------------------------------------------- |
+| 1440 / 1280 px | Full sidebar; four-column course/stat grids; paired lower panels          |
+| 768 px         | Icon rail; two-column course/stat grids; stacked lower panels             |
+| 390 px         | Modal navigation drawer; compact header; two-column cards; stacked panels |
 
-There is no overflow-hiding workaround on the body. Layout verification asserts document width does not exceed the viewport at the four requested sizes. The small SVG intentionally crops inside the banner on narrow screens.
+Short desktop viewports permit sidebar scrolling and suppress the supplementary tip. No body-level horizontal-overflow hiding is used. The small banner SVG intentionally crops on narrow screens. Appearance is available through the profile menu on mobile.
 
-## Accessibility
+## Verification
 
-Semantic landmarks, one page-level heading, hierarchical section/card headings, a skip link, accessible icon-button names, text statuses, progressbar values, and visible keyboard focus are provided. The CSS chart has a single accessible graphic name containing every day's hours and the total; its duplicate visual marks are hidden from assistive technology. No hover-only tooltip is required to access values.
+`npm run verify` retains Phase 00's typecheck → lint → unit tests → production build gate. The unit configuration includes both the 11 original tests and 5 dashboard-data tests. `npm run test:e2e` builds and exercises `next start` on port 4173 with 14 Playwright tests, including four requested widths and axe checks for light/dark/mobile/dialog accessibility. Screenshots are regenerated under `docs/screenshots/`.
 
-Radix handles drawer/dialog focus trapping and dropdown keyboard operation. Controlled feature dialogs explicitly restore focus to their initiating control; if that control was a removed menu item, focus falls back to main content. The mobile drawer restores focus to its header trigger. Automated axe checks cover desktop light/dark, mobile light, and an action dialog. These do not replace human screen-reader or cross-browser evaluation.
+The npm-distributed Chromium fallback and temporary Linux-library extraction remain test-only; no binaries enter Git. `PLAYWRIGHT_USE_BUNDLED_BROWSER=1` uses a normal installed Playwright browser instead. Format commands are scoped to dashboard additions so Phase 00 files retain their existing formatting.
 
-## Verification and maintenance
-
-- `npm run typecheck`: strict TypeScript, including test/config files.
-- `npm run lint`: ESLint, TypeScript rules, hooks checks.
-- `npm test`: centralized-data unit tests using Vitest.
-- `npm run test:e2e`: builds production assets, then tests them with Playwright and Vite preview.
-- `npm run format:check`: repository formatting.
-- `npm audit`: dependency advisory check.
-
-The Playwright configuration defaults to npm-distributed Chromium because browser CDN access is unavailable in this environment. Its packaged Linux shared libraries are unpacked into a temporary directory when needed; binaries never enter Git. On a normal environment with Playwright browsers installed, use `PLAYWRIGHT_USE_BUNDLED_BROWSER=1 npm run test:e2e`. Browser tests generate the requested evidence in `docs/screenshots/`; traces and transient output are ignored.
+Automated accessibility checks are not a substitute for human screen-reader, physical-device, Safari, or Firefox evaluation. No Phase 02 work is included.

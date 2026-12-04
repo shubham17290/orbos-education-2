@@ -1,3 +1,4 @@
+import { getDomain } from '../config/modules';
 import {
   BookOpen,
   CalendarDays,
@@ -17,10 +18,20 @@ export interface NavigationItem {
 }
 export const navigation: NavigationItem[] = [
   { label: 'Overview', path: '/dashboard', icon: LayoutDashboard, group: 'workspace' },
-  { label: 'My Courses', path: '/courses', icon: BookOpen, group: 'workspace' },
-  { label: 'Study Planner', path: '/planner', icon: CalendarDays, group: 'workspace' },
-  { label: 'Examinations', path: '/examinations', icon: GraduationCap, group: 'workspace' },
-  { label: 'Assignments', path: '/assignments', icon: ClipboardList, group: 'workspace' },
+  { label: 'My Courses', path: getDomain('courses').href, icon: BookOpen, group: 'workspace' },
+  {
+    label: 'Study Planner',
+    path: getDomain('planner').href,
+    icon: CalendarDays,
+    group: 'workspace',
+  },
+  { label: 'Examinations', path: getDomain('exams').href, icon: GraduationCap, group: 'workspace' },
+  {
+    label: 'Assignments',
+    path: getDomain('assignments').href,
+    icon: ClipboardList,
+    group: 'workspace',
+  },
   { label: 'AI Study Assistant', path: '/assistant', icon: Sparkles, group: 'tools' },
   { label: 'Settings', path: '/settings', icon: Settings, group: 'tools' },
 ];

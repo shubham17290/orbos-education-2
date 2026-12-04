@@ -1,13 +1,20 @@
+import { useSyncExternalStore } from 'react';
 import { ArrowUpRight, CalendarDays, Plus } from 'lucide-react';
 import type { FeatureNotice } from '../ui/primitives';
 
+const subscribeToDate = () => () => {};
+const currentLocalDate = () => new Date().toLocaleDateString('en-CA');
+
 export function WelcomeSection({ onNotice }: { onNotice: (notice: FeatureNotice) => void }) {
-  const date = new Intl.DateTimeFormat('en', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date());
+  const isoDate = useSyncExternalStore(subscribeToDate, currentLocalDate, () => null);
+  const date = isoDate
+    ? new Intl.DateTimeFormat('en', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date(`${isoDate}T12:00:00`))
+    : 'Your learning, one day at a time';
   return (
     <section className="welcome-section">
       <div className="page-heading">
@@ -20,7 +27,7 @@ export function WelcomeSection({ onNotice }: { onNotice: (notice: FeatureNotice)
         </div>
         <div className="current-date">
           <CalendarDays size={15} />
-          <time dateTime={new Date().toLocaleDateString('en-CA')}>{date}</time>
+          <time dateTime={isoDate ?? undefined}>{date}</time>
         </div>
       </div>
       <div className="welcome-banner">

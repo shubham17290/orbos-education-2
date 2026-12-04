@@ -53,7 +53,9 @@ test('sidebar navigation, active states, history, and collapse', async ({ page }
     await expect(page).toHaveURL(item.path);
     await expect(link).toHaveAttribute('aria-current', 'page');
     if (item.path !== '/dashboard')
-      await expect(page.getByText('COMING IN A FUTURE PHASE')).toBeVisible();
+      await expect(
+        page.locator('.module-page:visible').getByText('COMING IN A FUTURE PHASE'),
+      ).toBeVisible();
   }
   await page.goBack();
   await expect(page).toHaveURL('/assistant');
@@ -78,13 +80,18 @@ test('course destinations and unknown routes have clear states', async ({ page }
     await expect(page.getByText('ILLUSTRATIVE COURSE', { exact: true })).toBeVisible();
     await expect(page.getByText('No learning progress is saved.', { exact: false })).toBeVisible();
   }
+  // Streamed notFound() responses may retain HTTP 200 after headers are sent.
   await page.goto('/courses/unknown');
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
   await expect(page.getByRole('heading', { name: 'Let’s get you back on track.' })).toBeVisible();
-  await page.goto('/unknown');
+  const unknownPage = await page.goto('/unknown');
+  expect(unknownPage?.status()).toBe(404);
   await page.getByRole('link', { name: 'Back to overview' }).click();
   await expect(page).toHaveURL('/dashboard');
   await page.goto('/');
   await expect(page).toHaveURL('/dashboard');
+  await page.goto('/examinations');
+  await expect(page).toHaveURL('/exams');
 });
 
 test('search, notifications, profile, and theme persistence', async ({ page }) => {

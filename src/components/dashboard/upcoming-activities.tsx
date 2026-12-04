@@ -1,5 +1,5 @@
 import { ArrowUpRight, Clock3 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { activities } from '../../data/dashboard';
 import { SectionHeading } from '../ui/primitives';
 export function UpcomingActivities() {
@@ -9,7 +9,7 @@ export function UpcomingActivities() {
         title="On your horizon"
         subtitle="A little structure for the days ahead."
         action={
-          <Link className="text-action" to="/planner">
+          <Link className="text-action" href="/planner">
             View planner
             <ArrowUpRight size={14} />
           </Link>

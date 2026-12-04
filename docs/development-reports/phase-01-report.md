@@ -1,5 +1,15 @@
 # Phase 01 — Education Dashboard & Main Application Interface
 
+> **Historical checkpoint report — superseded in part by conflict reconciliation.**
+> The initial report below describes commit `10042a4`, created from the empty
+> checkout at `2452a26`. Phase 00 was subsequently merged into `main` in PR #1.
+> PR #2 is now reconciled on that Next.js foundation; Vite/React Router are
+> removed, all Phase 00 tests are preserved, and the updated suite contains
+> 16 unit tests plus 14 browser tests. Consult the
+> [conflict-resolution report](phase-01-conflict-resolution.md) and
+> [current architecture](../architecture/dashboard-architecture.md) for current
+> tooling, routing, deployment, theme tokens, and verification results.
+
 **Project:** Orb Education
 
 **Date:** December 4, 2026
