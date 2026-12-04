@@ -53,10 +53,10 @@ export function PreparationPlanner() {
           <div>
             <strong>Academic Planner connection pending</strong>
             <p>
-              Phase 03 is being developed separately and is not present in this checkout.
-              Examination dates and revision milestones are ready to expose to it, but no calendar
-              event or study session has been created. This limitation does not prevent syllabus,
-              practice, mock, or revision tracking.
+              The Academic Planner is available, but examination preparation is not yet connected to
+              its session and calendar actions. Examination dates and revision milestones are ready
+              to expose to it, but no calendar event or study session has been created. This
+              limitation does not prevent syllabus, practice, mock, or revision tracking.
             </p>
             <Link className="text-action" href="/planner">
               Open current planner route

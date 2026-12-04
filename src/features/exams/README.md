@@ -1,5 +1,13 @@
 # Feature: Examination Preparation Management
 
+> **Merge-review update (2026-12-04):** Phase 03 has now landed on main via PR #5
+> (`9c19178`). PR #4 incorporates it, preserves a single shared course/planner/exam
+> provider composition, and passes 201 unit tests plus 56 browser tests, including
+> the actual planner regression suite. Earlier references below to absent planner
+> source describe the initial Phase 04 checkpoint. The examination-to-planner
+> adapter is still **not connected**; study-session/calendar linkage remains
+> outstanding, not delivered by this merge review.
+
 **Status:** Phase 04 frontend implemented and verified; actual Phase 03 planner
 connection pending because its implementation is absent from this checkout.
 

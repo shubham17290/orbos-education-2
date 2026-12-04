@@ -29,9 +29,15 @@ for (const width of [1440, 1280, 768, 390]) {
 }
 
 test('all quick actions open honest dialogs and restore focus', async ({ page }) => {
+  // Phase 03: "Plan Study Session" opens the real planner form (no future-phase notice).
+  const plan = page.getByRole('button', { name: 'Plan Study Session', exact: true });
+  await plan.click();
+  await expect(page.getByRole('dialog', { name: 'Add a study session' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(plan).toBeFocused();
   for (const [name, title] of [
     ['Add Course', 'Add a course'],
-    ['Plan Study Session', 'Plan a study session'],
     ['Add Assignment', 'Add an assignment'],
   ]) {
     const trigger = page.getByRole('button', { name, exact: true });
@@ -52,13 +58,15 @@ test('sidebar navigation, active states, history, and collapse', async ({ page }
     await link.click();
     await expect(page).toHaveURL(item.path);
     await expect(link).toHaveAttribute('aria-current', 'page');
-    // Phase 02 implemented /courses; every other module is still a future-phase placeholder.
+    // Courses, planner and examinations have implemented workspaces.
     if (item.path === '/courses')
       await expect(page.getByRole('heading', { level: 1, name: 'My Courses' })).toBeVisible();
     else if (item.path === '/examinations')
       await expect(
         page.getByRole('heading', { level: 1, name: 'Examination preparation' }),
       ).toBeVisible();
+    else if (item.path === '/planner')
+      await expect(page.getByRole('heading', { level: 1, name: 'Academic Planner' })).toBeVisible();
     else if (item.path !== '/dashboard')
       await expect(
         page.locator('.module-page:visible').getByText('COMING IN A FUTURE PHASE'),
@@ -160,12 +168,15 @@ test('secondary dashboard controls expose upcoming-feature states', async ({ pag
     ['Previous week', 'Your study history, over time'],
     ['Next week', 'Your study history, over time'],
     ['View all', 'Your learning story'],
-    ['Let’s plan your day', 'Make time for your next step'],
   ]) {
     await page.getByRole('button', { name: button, exact: true }).click();
     await expect(page.getByRole('dialog', { name: heading })).toBeVisible();
     await page.getByRole('button', { name: 'Got it' }).click();
   }
+  // Phase 03: the banner link now leads to the Academic Planner.
+  await page.getByRole('link', { name: /Let’s plan your day/ }).click();
+  await expect(page).toHaveURL('/planner');
+  await page.goBack();
   await page.getByRole('button', { name: 'Options for B.Tech Computer Science' }).click();
   await page.getByRole('menuitem', { name: 'About this sample course' }).click();
   await expect(page.getByRole('dialog', { name: 'B.Tech Computer Science' })).toBeVisible();
