@@ -5,30 +5,31 @@ Project 02 (Education & Career Development System) · Module 01
 
 Orb Education will cover four functional domains:
 
-| Domain                               | Feature module                 | Planned route  |
-| ------------------------------------ | ------------------------------ | -------------- |
-| Learning & Course Management         | `src/features/courses`         | `/courses`     |
-| Academic Planning & Study Schedules  | `src/features/planner`         | `/planner`     |
-| Examination Preparation Management   | `src/features/exams`           | `/exams`       |
-| Assignment & Project Tracking        | `src/features/assignments`     | `/assignments` |
+| Domain                              | Feature module             | Planned route  |
+| ----------------------------------- | -------------------------- | -------------- |
+| Learning & Course Management        | `src/features/courses`     | `/courses`     |
+| Academic Planning & Study Schedules | `src/features/planner`     | `/planner`     |
+| Examination Preparation Management  | `src/features/exams`       | `/exams`       |
+| Assignment & Project Tracking       | `src/features/assignments` | `/assignments` |
 
-> **Status: Phase 00 (foundation).** This phase sets up the repository
-> architecture, design tokens and tooling. No business features exist yet.
+> **Status: Phase 01 (frontend dashboard).** Phase 00 architecture, tokens,
+> tooling, and tests are preserved. The dashboard uses illustrative data only;
+> no backend, account, AI integration, or business workflows exist yet.
 
 ## Tech stack
 
-| Concern        | Choice                                                     |
-| -------------- | ---------------------------------------------------------- |
-| Framework      | Next.js 16.5 (App Router, Turbopack, Cache Components)     |
-| UI runtime     | React 19.3                                                 |
-| Language       | TypeScript 5 (strict + `noUncheckedIndexedAccess`)         |
-| Styling        | Tailwind CSS v4 (CSS-first tokens in `src/app/globals.css`)|
-| Components     | shadcn/ui conventions (`components.json`), Radix Slot, CVA |
-| Icons          | Lucide React                                               |
-| Typography     | Geist Sans / Geist Mono (self-hosted via `next/font/local`)|
-| Validation     | Zod 4                                                      |
-| Unit tests     | Vitest                                                     |
-| Planned        | Supabase + PostgreSQL, React Hook Form, Playwright         |
+| Concern    | Choice                                                      |
+| ---------- | ----------------------------------------------------------- |
+| Framework  | Next.js 16.5 (App Router, Turbopack, Cache Components)      |
+| UI runtime | React 19.3                                                  |
+| Language   | TypeScript 5 (strict + `noUncheckedIndexedAccess`)          |
+| Styling    | Tailwind CSS v4 (CSS-first tokens in `src/app/globals.css`) |
+| Components | shadcn/ui conventions (`components.json`), Radix Slot, CVA  |
+| Icons      | Lucide React                                                |
+| Typography | Geist Sans / Geist Mono (self-hosted via `next/font/local`) |
+| Validation | Zod 4                                                       |
+| Unit tests | Vitest                                                      |
+| Planned    | Supabase + PostgreSQL, React Hook Form, Playwright          |
 
 ## Getting started
 
@@ -42,16 +43,16 @@ npm run dev                  # http://localhost:3000
 
 ## Scripts
 
-| Script               | Purpose                                                  |
-| -------------------- | -------------------------------------------------------- |
-| `npm run dev`        | Start the development server                             |
-| `npm run build`      | Production build                                         |
-| `npm run start`      | Serve the production build                               |
-| `npm run lint`       | ESLint (Next.js core-web-vitals + TypeScript + boundaries)|
-| `npm run typecheck`  | Generate route types (`next typegen`) and run `tsc`      |
-| `npm test`           | Run unit tests once (Vitest)                             |
-| `npm run test:watch` | Run Vitest in watch mode                                 |
-| `npm run verify`     | typecheck → lint → test → build (run before committing)  |
+| Script               | Purpose                                                    |
+| -------------------- | ---------------------------------------------------------- |
+| `npm run dev`        | Start the development server                               |
+| `npm run build`      | Production build                                           |
+| `npm run start`      | Serve the production build                                 |
+| `npm run lint`       | ESLint (Next.js core-web-vitals + TypeScript + boundaries) |
+| `npm run typecheck`  | Generate route types (`next typegen`) and run `tsc`        |
+| `npm test`           | Run unit tests once (Vitest)                               |
+| `npm run test:watch` | Run Vitest in watch mode                                   |
+| `npm run verify`     | typecheck → lint → test → build (run before committing)    |
 
 ## Project layout (short)
 
@@ -83,3 +84,37 @@ See [`docs/architecture/folder-structure.md`](docs/architecture/folder-structure
 All variables are documented in [`.env.example`](.env.example) and validated
 by Zod in [`src/lib/env.ts`](src/lib/env.ts). Never commit `.env.local`, and
 never give a server-only secret a `NEXT_PUBLIC_` prefix.
+
+## Phase 01 dashboard
+
+Visit `/dashboard` (the root redirects there) for the responsive overview, courses,
+study visualization, activity timeline, academic progress, quick-action notices,
+and light/dark appearance. The shell provides desktop collapse and a mobile drawer.
+
+Prepared module routes are `/courses`, `/planner`, `/exams`, `/assignments`,
+`/assistant`, and `/settings`. `/examinations` redirects to the Phase 00 canonical
+`/exams` route. The four sample course cards lead to explicit upcoming learning
+states. Alex Morgan and all academic records are illustrative, not signed-in data.
+
+The dashboard is integrated into **Next.js**, not a separate Vite application.
+No extra environment configuration or credentials are needed for the preview.
+For an Arena preview, use `npm run dev -- --port 5173`.
+
+Additional commands:
+
+- `npm run test:e2e`: build, then run 14 Playwright tests against `next start` on port 4173.
+- `npm run format:check`: check formatting of the dashboard additions without reformatting Phase 00.
+- `npm audit`: dependency advisory check.
+- `npm run start -- --port 3000`: serve a completed production build.
+
+The browser suite uses npm-distributed Chromium for the restricted sandbox.
+With regular Playwright browsers installed, use
+`PLAYWRIGHT_USE_BUNDLED_BROWSER=1 npm run test:e2e` instead.
+
+- [Dashboard architecture](docs/architecture/dashboard-architecture.md)
+- [Original Phase 01 report](docs/development-reports/phase-01-report.md)
+- [Phase 00 / Phase 01 conflict resolution](docs/development-reports/phase-01-conflict-resolution.md)
+- [Desktop screenshot](docs/screenshots/dashboard-1440.png)
+- [Mobile screenshot](docs/screenshots/dashboard-390.png)
+
+Phase 02 has not been started.

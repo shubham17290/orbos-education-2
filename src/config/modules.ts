@@ -13,7 +13,7 @@ import {
  * accent tokens. Navigation, breadcrumbs and Orb OS shell integration should
  * derive from it rather than hard-coding paths.
  *
- * `status` reflects delivery state — "planned" domains have no routes yet.
+ * `status` reflects delivery state — "planned" domains have no business workflows yet; UI preview routes may exist.
  */
 export const DOMAIN_IDS = [
   "courses",
