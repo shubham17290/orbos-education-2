@@ -36,10 +36,12 @@ test('all quick actions open honest dialogs and restore focus', async ({ page })
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(plan).toBeFocused();
-  for (const [name, title] of [
-    ['Add Course', 'Add a course'],
-    ['Add Assignment', 'Add an assignment'],
-  ]) {
+  const assignment = page.getByRole('button', { name: 'Add Assignment', exact: true });
+  await assignment.click();
+  await expect(page.getByRole('dialog', { name: 'Create assignment', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(assignment).toBeFocused();
+  for (const [name, title] of [['Add Course', 'Add a course']]) {
     const trigger = page.getByRole('button', { name, exact: true });
     await trigger.click();
     await expect(page.getByRole('dialog', { name: title })).toBeVisible();
@@ -67,6 +69,10 @@ test('sidebar navigation, active states, history, and collapse', async ({ page }
       ).toBeVisible();
     else if (item.path === '/planner')
       await expect(page.getByRole('heading', { level: 1, name: 'Academic Planner' })).toBeVisible();
+    else if (item.path === '/assignments')
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Assignments & Projects' }),
+      ).toBeVisible();
     else if (item.path !== '/dashboard')
       await expect(
         page.locator('.module-page:visible').getByText('COMING IN A FUTURE PHASE'),
