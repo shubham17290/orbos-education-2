@@ -1,4 +1,4 @@
-import { ExaminationDashboard } from '@/features/exams';
+import { WorkDashboard } from '@/features/assignments';
 export default function DashboardPage() {
-  return <ExaminationDashboard />;
+  return <WorkDashboard />;
 }

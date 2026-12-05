@@ -1,3 +1,4 @@
+import type { CalendarSourceItem } from '@/types/calendar-source';
 import { addDays, isWithin } from './dates';
 import { sortSessions } from './sessions';
 import type {
@@ -92,4 +93,30 @@ export function groupByDate(
   const result = new Map<string, CalendarItem[]>();
   for (let date = from; date <= to; date = addDays(date, 1)) result.set(date, itemsOn(items, date));
   return result;
+}
+
+/** Read-only source projection; never inserts into PlannerState.events. */
+export function sourceCalendarItems(
+  sources: readonly CalendarSourceItem[],
+  from: string,
+  to: string,
+): CalendarItem[] {
+  return sources
+    .filter((d) => d.date >= from && d.date <= to)
+    .map((d) => ({
+      kind: 'external',
+      id: d.id,
+      type: d.kind === 'project' ? 'project' : 'assignment-deadline',
+      title: d.title,
+      startDate: d.date,
+      endDate: d.date,
+      allDay: true,
+      startTime: null,
+      endTime: null,
+      status: d.completed ? 'completed' : 'scheduled',
+      priority: d.priority === 'critical' ? 'high' : d.priority,
+      courseId: d.courseId,
+      subjectId: null,
+      sourceHref: d.href,
+    }));
 }

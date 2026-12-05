@@ -1,8 +1,15 @@
-/**
- * Public API of the `assignments` feature — Assignment & Project Tracking.
- *
- * Phase 00: module boundary only. No business logic has been implemented yet.
- * Re-export components, schemas, types and data functions from here as they
- * are built, e.g. `export { CourseList } from "./components/course-list";`
- */
-export {};
+/** Public frontend API: academic work owns records, planner owns sessions. */
+export { AssignmentsProvider, useWork } from './state/provider';
+export { AssignmentWorkspace } from './components/workspace';
+export { WorkDetail } from './components/detail';
+export { WorkDashboard } from './components/dashboard';
+export { sampleAssignmentIds, sampleProjectIds } from './data/sample';
+export type {
+  Assignment,
+  Project,
+  Task,
+  Subtask,
+  Submission,
+  ResourceReference,
+  WorkState,
+} from './types';

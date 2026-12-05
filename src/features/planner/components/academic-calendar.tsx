@@ -1,11 +1,13 @@
 'use client';
 
 import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { useCalendarSources } from '@/components/calendar/calendar-sources';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyState } from '@/features/courses';
 import type { Id } from '@/types';
 import { CALENDAR_ITEM_TYPES, CALENDAR_TYPE_LABELS, UPCOMING_DAYS } from '../constants';
-import { calendarItems, itemsOn } from '../lib/calendar';
+import { calendarItems, itemsOn, sourceCalendarItems } from '../lib/calendar';
 import {
   addDays,
   addMonths,
@@ -36,16 +38,16 @@ const VIEWS: Array<{ value: View; label: string }> = [
   { value: 'day', label: 'Day' },
 ];
 
-export function AcademicCalendar() {
+export function AcademicCalendar({ workOnly = false }: { workOnly?: boolean } = {}) {
   return (
     <PlannerPage
       id="planner-calendar-heading"
       eyebrow="STUDY PLANNER / CALENDAR"
-      title="Academic Calendar"
+      title={workOnly ? 'Work Deadline Calendar' : 'Academic Calendar'}
       subtitle="Study sessions, examinations, deadlines and revision in one place."
-      actions={<CalendarActions />}
+      actions={workOnly ? undefined : <CalendarActions />}
     >
-      <CalendarContent />
+      <CalendarContent workOnly={workOnly} />
     </PlannerPage>
   );
 }
@@ -76,12 +78,15 @@ function CalendarActions() {
 
 function useOpenItem() {
   const { openDialog } = usePlanner();
+  const router = useRouter();
   return (item: CalendarItem) =>
-    openDialog(
-      item.kind === 'session'
-        ? { kind: 'session-details', sessionId: item.id }
-        : { kind: 'event-details', eventId: item.id },
-    );
+    item.sourceHref
+      ? router.push(item.sourceHref)
+      : openDialog(
+          item.kind === 'session'
+            ? { kind: 'session-details', sessionId: item.id }
+            : { kind: 'event-details', eventId: item.id },
+        );
 }
 
 function itemTimeLabel(item: CalendarItem): string {
@@ -93,7 +98,8 @@ function itemAriaLabel(item: CalendarItem): string {
   return `${item.title}, ${CALENDAR_TYPE_LABELS[item.type]}, ${itemTimeLabel(item)}`;
 }
 
-function CalendarContent() {
+function CalendarContent({ workOnly }: { workOnly: boolean }) {
+  const { items: sourceItems } = useCalendarSources();
   const { state, today, openDialog } = usePlanner();
   const [view, setView] = useState<View>('month');
   const [cursor, setCursor] = useState(today);
@@ -112,8 +118,9 @@ function CalendarContent() {
     }
     return { from: cursor, to: cursor };
   })();
-  const items = calendarItems(state, range.from, range.to, visibleTypes);
-  const allInRange = calendarItems(state, range.from, range.to);
+  const external = sourceCalendarItems(sourceItems, range.from, range.to);
+  const allInRange = [...(workOnly ? [] : calendarItems(state, range.from, range.to)), ...external];
+  const items = allInRange.filter((item) => visibleTypes.has(item.type));
 
   const step = (direction: -1 | 1) => {
     const next =
@@ -223,10 +230,13 @@ function CalendarContent() {
               onOpenDay={openDay}
             />
           )}
-          {view === 'week' && <WeekView cursor={cursor} items={items} onOpenDay={openDay} />}
-          {view === 'day' && <DayView date={cursor} items={items} />}
+          {view === 'week' && (
+            <WeekView cursor={cursor} items={items} onOpenDay={openDay} readOnly={workOnly} />
+          )}
+          {view === 'day' && <DayView date={cursor} items={items} readOnly={workOnly} />}
           {view === 'month' && (
             <SelectedDay
+              readOnly={workOnly}
               date={selected}
               items={itemsOn(items, selected)}
               onOpenDay={() => openDay(selected)}
@@ -234,7 +244,7 @@ function CalendarContent() {
             />
           )}
         </div>
-        <UpcomingList visibleTypes={visibleTypes} />
+        <UpcomingList visibleTypes={visibleTypes} workOnly={workOnly} />
       </div>
     </>
   );
@@ -365,11 +375,13 @@ function SelectedDay({
   items,
   onOpenDay,
   onAdd,
+  readOnly = false,
 }: {
   date: string;
   items: CalendarItem[];
   onOpenDay: () => void;
   onAdd: () => void;
+  readOnly?: boolean;
 }) {
   const { today, openDialog } = usePlanner();
   return (
@@ -387,16 +399,24 @@ function SelectedDay({
             >
               Day view
             </button>
-            <button type="button" className="button secondary cm-compact-button" onClick={onAdd}>
-              <Plus size={13} aria-hidden="true" /> Session
-            </button>
-            <button
-              type="button"
-              className="button secondary cm-compact-button"
-              onClick={() => openDialog({ kind: 'event-form', date })}
-            >
-              <Plus size={13} aria-hidden="true" /> Event
-            </button>
+            {!readOnly && (
+              <>
+                <button
+                  type="button"
+                  className="button secondary cm-compact-button"
+                  onClick={onAdd}
+                >
+                  <Plus size={13} aria-hidden="true" /> Session
+                </button>
+                <button
+                  type="button"
+                  className="button secondary cm-compact-button"
+                  onClick={() => openDialog({ kind: 'event-form', date })}
+                >
+                  <Plus size={13} aria-hidden="true" /> Event
+                </button>
+              </>
+            )}
           </div>
         }
       />
@@ -419,10 +439,12 @@ function WeekView({
   cursor,
   items,
   onOpenDay,
+  readOnly = false,
 }: {
   cursor: string;
   items: CalendarItem[];
   onOpenDay: (date: string) => void;
+  readOnly?: boolean;
 }) {
   const { today, openDialog } = usePlanner();
   return (
@@ -444,14 +466,16 @@ function WeekView({
                 <span>{weekdayName(date, true)}</span>
                 <strong>{Number(date.slice(8))}</strong>
               </button>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Add study session on ${formatLongDate(date)}`}
-                onClick={() => openDialog({ kind: 'session-form', defaults: { date } })}
-              >
-                <Plus size={14} />
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={`Add study session on ${formatLongDate(date)}`}
+                  onClick={() => openDialog({ kind: 'session-form', defaults: { date } })}
+                >
+                  <Plus size={14} />
+                </button>
+              )}
             </header>
             {dayItems.length === 0 ? (
               <p className="pl-week-empty">Free</p>
@@ -473,7 +497,15 @@ function WeekView({
 
 const HOUR_HEIGHT = 52;
 
-function DayView({ date, items }: { date: string; items: CalendarItem[] }) {
+function DayView({
+  date,
+  items,
+  readOnly = false,
+}: {
+  date: string;
+  items: CalendarItem[];
+  readOnly?: boolean;
+}) {
   const { openDialog } = usePlanner();
   const openItem = useOpenItem();
   const dayItems = itemsOn(items, date);
@@ -514,15 +546,21 @@ function DayView({ date, items }: { date: string; items: CalendarItem[] }) {
           compact
           icon={CalendarDays}
           title="Nothing scheduled"
-          description="This day is free. Add a study session or an academic event."
+          description={
+            readOnly
+              ? 'No work deadline recorded on this day. Edit original work to change its deadline.'
+              : 'This day is free. Add a study session or an academic event.'
+          }
           action={
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => openDialog({ kind: 'session-form', defaults: { date } })}
-            >
-              <Plus size={14} aria-hidden="true" /> Add study session
-            </button>
+            !readOnly && (
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => openDialog({ kind: 'session-form', defaults: { date } })}
+              >
+                <Plus size={14} aria-hidden="true" /> Add study session
+              </button>
+            )
           }
         />
       )}
@@ -574,10 +612,20 @@ function DayView({ date, items }: { date: string; items: CalendarItem[] }) {
 
 // ----------------------------------------------------------- upcoming
 
-function UpcomingList({ visibleTypes }: { visibleTypes: ReadonlySet<CalendarItemType> }) {
+function UpcomingList({
+  visibleTypes,
+  workOnly,
+}: {
+  visibleTypes: ReadonlySet<CalendarItemType>;
+  workOnly: boolean;
+}) {
+  const { items: sources } = useCalendarSources();
   const { state, today } = usePlanner();
   const horizon = addDays(today, UPCOMING_DAYS);
-  const upcoming = calendarItems(state, today, horizon, visibleTypes)
+  const upcoming = [
+    ...(workOnly ? [] : calendarItems(state, today, horizon, visibleTypes)),
+    ...sourceCalendarItems(sources, today, horizon).filter((item) => visibleTypes.has(item.type)),
+  ]
     .filter(
       (item) =>
         item.status === 'planned' || item.status === 'in-progress' || item.status === 'scheduled',
@@ -618,5 +666,15 @@ function UpcomingList({ visibleTypes }: { visibleTypes: ReadonlySet<CalendarItem
         </ul>
       )}
     </aside>
+  );
+}
+
+/** Reuses the same month/week/day calendar for projected work deadlines. */
+export function WorkDeadlineCalendar() {
+  const { ready } = usePlanner();
+  return (
+    <div className="pl-page">
+      {ready ? <CalendarContent workOnly /> : <p>Opening deadline calendar…</p>}
+    </div>
   );
 }

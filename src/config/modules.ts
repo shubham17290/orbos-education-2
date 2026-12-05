@@ -78,7 +78,7 @@ export const domains: readonly DomainDefinition[] = [
     href: "/assignments",
     icon: ClipboardCheck,
     accentClassName: "text-domain-assignments",
-    status: "planned",
+    status: "in-progress",
   },
 ];
 

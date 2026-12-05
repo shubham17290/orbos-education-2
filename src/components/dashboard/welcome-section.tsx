@@ -7,7 +7,13 @@ import type { FeatureNotice } from '../ui/primitives';
 const subscribeToDate = () => () => {};
 const currentLocalDate = () => new Date().toLocaleDateString('en-CA');
 
-export function WelcomeSection({ onNotice }: { onNotice: (notice: FeatureNotice) => void }) {
+export function WelcomeSection({
+  onNotice,
+  onAddAssignment,
+}: {
+  onNotice: (notice: FeatureNotice) => void;
+  onAddAssignment?: () => void;
+}) {
   // Phase 03: study planning is real now — these controls open the Academic Planner.
   const planner = usePlanner();
   const isoDate = useSyncExternalStore(subscribeToDate, currentLocalDate, () => null);
@@ -76,12 +82,14 @@ export function WelcomeSection({ onNotice }: { onNotice: (notice: FeatureNotice)
         </button>
         <button
           className="button secondary"
-          onClick={() =>
-            onNotice({
-              title: 'Add an assignment',
-              description:
-                'Assignment management is planned for a future phase. You will be able to add tasks, attach them to a course, and track deadlines.',
-            })
+          onClick={
+            onAddAssignment ??
+            (() =>
+              onNotice({
+                title: 'Add an assignment',
+                description:
+                  'Open Assignments to organize work, attach it to a course, and track deadlines.',
+              }))
           }
         >
           <Plus size={15} />
