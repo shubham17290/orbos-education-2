@@ -148,7 +148,7 @@ jobs:
           DEPLOY_URL: ${{ steps.deploy.outputs.url }}
         run: |
           set -euo pipefail
-          for path in /dashboard /courses /planner /planner/calendar /examinations; do
+          for path in /dashboard /courses /planner /planner/calendar /examinations /assignments /projects; do
             code=""
             for attempt in 1 2 3 4 5; do
               code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "${DEPLOY_URL}${path}" || true)"
@@ -169,5 +169,5 @@ jobs:
             echo ""
             echo "${{ steps.deploy.outputs.url }}"
             echo ""
-            echo "Commit \`${{ github.sha }}\`. Smoke test passed for /dashboard, /courses, /planner, /planner/calendar and /examinations."
+            echo "Commit \`${{ github.sha }}\`. Smoke test passed for /dashboard, /courses, /planner, /planner/calendar, /examinations, /assignments and /projects."
           } >> "$GITHUB_STEP_SUMMARY"

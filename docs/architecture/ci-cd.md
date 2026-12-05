@@ -46,11 +46,11 @@ older run. Runs on `main` are never cancelled.
 Both deploy jobs `need` **both** CI jobs, so a commit that fails any check is
 never deployed.
 
-| Trigger                      | Job                            | Result                                                                                                                                                                                            |
-| ---------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PR from this repository      | **Deploy preview (Vercel)**    | Preview deployment. The PR shows a **View deployment** link through the `preview` GitHub environment.                                                                                             |
-| PR from a fork               | (skipped)                      | Forks never receive secrets, so they are checked but not deployed.                                                                                                                                |
-| Push to `main` (= merged PR) | **Deploy production (Vercel)** | Production deployment, then a smoke test (`/dashboard`, `/courses`, `/planner`, `/planner/calendar` and `/examinations` must return HTTP 200). It appears in the repo's `production` environment. |
+| Trigger                      | Job                            | Result                                                                                                                                                                                                                         |
+| ---------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| PR from this repository      | **Deploy preview (Vercel)**    | Preview deployment. The PR shows a **View deployment** link through the `preview` GitHub environment.                                                                                                                          |
+| PR from a fork               | (skipped)                      | Forks never receive secrets, so they are checked but not deployed.                                                                                                                                                             |
+| Push to `main` (= merged PR) | **Deploy production (Vercel)** | Production deployment, then a smoke test (`/dashboard`, `/courses`, `/planner`, `/planner/calendar`, `/examinations`, `/assignments` and `/projects` must return HTTP 200). It appears in the repo's `production` environment. |
 
 **How it deploys:** `.github/scripts/vercel-deploy.sh` runs these steps with a
 pinned Vercel CLI (68.6.0):
@@ -137,9 +137,15 @@ E2E suite once per date:
 
 Run locally: `E2E_FAKE_NOW=2026-12-31T10:00:00 npx playwright test`
 
-**Verified locally before adding the workflow:** the full suite passed 56/56
-for Mon 2027-03-01 and Tue 2028-02-29. The planner and examination suites
-passed for Sun 2027-01-03, Wed 2027-02-17 and (after the fix) Thu 2026-12-31.
+**Verified locally before adding the workflow:**
+
+- **Full suite (56 tests):** passed for Mon 2027-03-01 and Tue 2028-02-29.
+- **Planner and examination suites:** passed for Sun 2027-01-03, Wed
+  2027-02-17 and (after the fix) Thu 2026-12-31.
+- **After merging Assignments & Projects (PR #8):**
+  - The full suite of 72 tests passes on the real date.
+  - The assignment and planner suites (26 tests) pass at all four dates in
+    the table.
 
 ## 4. Running the same checks locally
 
