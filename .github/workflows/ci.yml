@@ -1,0 +1,173 @@
+name: CI/CD
+
+# Every pull request and every push to main is checked. Deployments to Vercel
+# run only after ALL checks pass: a preview for same-repository pull requests,
+# production for main. See docs/architecture/ci-cd.md.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per PR / branch; superseded PR runs are cancelled, main runs never are.
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  checks:
+    name: Lint, typecheck, unit tests & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Formatting
+        run: npm run format:check
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm run test
+      - name: Production build
+        run: npm run build
+
+  e2e:
+    name: End-to-end tests (Playwright + axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # GitHub runners can use Playwright's own Chromium (see playwright.config.ts).
+      PLAYWRIGHT_USE_BUNDLED_BROWSER: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          playwright: 'true'
+      - name: Production build
+        run: npm run build
+      - name: Playwright
+        run: npx playwright test
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  deploy-preview:
+    name: Deploy preview (Vercel)
+    needs: [checks, e2e]
+    # Fork PRs never receive secrets, so they are checked but not deployed.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE }}
+    steps:
+      - name: Check for Vercel token
+        id: token
+        run: |
+          if [ -n "$VERCEL_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Preview deploy skipped::Add a VERCEL_TOKEN repository secret to enable deployments (docs/architecture/ci-cd.md)."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.present == 'true'
+      - uses: ./.github/actions/setup
+        if: steps.token.outputs.present == 'true'
+      - name: Deploy to Vercel (preview)
+        id: deploy
+        if: steps.token.outputs.present == 'true'
+        run: bash .github/scripts/vercel-deploy.sh preview
+      - name: Summary
+        if: steps.deploy.outputs.url != ''
+        run: |
+          {
+            echo "### Preview deployment"
+            echo ""
+            echo "${{ steps.deploy.outputs.url }}"
+            echo ""
+            echo "Commit \`${{ github.event.pull_request.head.sha }}\`. Previews may require Vercel sign-in (Deployment Protection)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-production:
+    name: Deploy production (Vercel)
+    needs: [checks, e2e]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Never run two production deploys at once, and never cancel one midway.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE }}
+    steps:
+      - name: Check for Vercel token
+        id: token
+        run: |
+          if [ -n "$VERCEL_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Production deploy skipped::Add a VERCEL_TOKEN repository secret to enable deployments (docs/architecture/ci-cd.md)."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.present == 'true'
+      - uses: ./.github/actions/setup
+        if: steps.token.outputs.present == 'true'
+      - name: Deploy to Vercel (production)
+        id: deploy
+        if: steps.token.outputs.present == 'true'
+        run: bash .github/scripts/vercel-deploy.sh production
+      - name: Smoke test
+        if: steps.deploy.outputs.url != ''
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          for path in /dashboard /courses /planner /planner/calendar /examinations; do
+            code=""
+            for attempt in 1 2 3 4 5; do
+              code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "${DEPLOY_URL}${path}" || true)"
+              [ "$code" = "200" ] && break
+              sleep 6
+            done
+            echo "${path} -> HTTP ${code}"
+            if [ "$code" != "200" ]; then
+              echo "::error title=Smoke test failed::${DEPLOY_URL}${path} returned HTTP ${code}"
+              exit 1
+            fi
+          done
+      - name: Summary
+        if: steps.deploy.outputs.url != ''
+        run: |
+          {
+            echo "### Production deployment"
+            echo ""
+            echo "${{ steps.deploy.outputs.url }}"
+            echo ""
+            echo "Commit \`${{ github.sha }}\`. Smoke test passed for /dashboard, /courses, /planner, /planner/calendar and /examinations."
+          } >> "$GITHUB_STEP_SUMMARY"
