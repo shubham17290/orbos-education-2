@@ -116,7 +116,8 @@ export interface PlannerState {
 
 /** Normalised view of anything shown on the calendar. */
 export interface CalendarItem {
-  kind: 'session' | 'event';
+  kind: 'session' | 'event' | 'external';
+  sourceHref?: string;
   id: Id;
   type: CalendarItemType;
   title: string;

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { DashboardOverview } from '@/components/dashboard/dashboard-overview';
 import { topicProgress } from '../lib/analytics';
 import { useExaminations } from '../state/exams-provider';
@@ -37,11 +38,18 @@ export function ExaminationDashboardPreview() {
 }
 
 /** Feature-owned composition keeps dashboard primitives independent of feature state. */
-export function ExaminationDashboard() {
+export function ExaminationDashboard({
+  workSummary,
+  onAddAssignment,
+  assignmentProgress,
+}: { workSummary?: ReactNode; onAddAssignment?: () => void; assignmentProgress?: number } = {}) {
   const { state } = useExaminations();
   const ids = new Set(state.examinations.filter((e) => e.status !== 'archived').map((e) => e.id));
   return (
     <DashboardOverview
+      workSummary={workSummary}
+      onAddAssignment={onAddAssignment}
+      assignmentProgress={assignmentProgress}
       examinations={<ExaminationDashboardPreview />}
       examinationProgress={topicProgress(state.nodes.filter((n) => ids.has(n.examId))).percentage}
       preparationActivity={state.activities.find((a) => a.origin === 'session')?.message}

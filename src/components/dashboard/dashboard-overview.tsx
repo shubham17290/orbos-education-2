@@ -12,24 +12,34 @@ import { AcademicProgress } from './academic-progress';
 
 export function DashboardOverview({
   examinations,
+  workSummary,
+  onAddAssignment,
+  assignmentProgress,
   examinationProgress,
   preparationActivity,
 }: {
   examinations?: ReactNode;
+  workSummary?: ReactNode;
+  onAddAssignment?: () => void;
+  assignmentProgress?: number;
   examinationProgress?: number;
   preparationActivity?: string;
 }) {
   const onNotice = useDashboardNotice();
   return (
     <>
-      <WelcomeSection onNotice={onNotice} />
+      <WelcomeSection onNotice={onNotice} onAddAssignment={onAddAssignment} />
       <OverviewStats />
       <CourseOverview onNotice={onNotice} />
+      {workSummary}
       <div className="dashboard-two-column">
         <UpcomingActivities examinations={examinations} />
         <WeeklyStudyChart onNotice={onNotice} />
         <RecentActivity onNotice={onNotice} preparationActivity={preparationActivity} />
-        <AcademicProgress examinationProgress={examinationProgress} />
+        <AcademicProgress
+          examinationProgress={examinationProgress}
+          assignmentProgress={assignmentProgress}
+        />
       </div>
     </>
   );

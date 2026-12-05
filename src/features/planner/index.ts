@@ -8,7 +8,7 @@
 export { PlannerProvider } from './state/planner-provider';
 export { usePlanner } from './state/planner-context';
 export { PlannerOverview } from './components/planner-overview';
-export { AcademicCalendar } from './components/academic-calendar';
+export { AcademicCalendar, WorkDeadlineCalendar } from './components/academic-calendar';
 export { SessionsView } from './components/sessions-view';
 export { SubjectsView } from './components/subjects-view';
 export { WeeklySchedule } from './components/weekly-schedule';
@@ -28,3 +28,4 @@ export type {
   StudySession,
   Subject,
 } from './types';
+export { sourceCalendarItems } from './lib/calendar';

@@ -1,4 +1,4 @@
-import { UpcomingModule } from '@/components/dashboard/module-states';
-export default function ModulePage() {
-  return <UpcomingModule title="Assignments" />;
+import { AssignmentWorkspace } from '@/features/assignments';
+export default function AssignmentsPage() {
+  return <AssignmentWorkspace />;
 }
