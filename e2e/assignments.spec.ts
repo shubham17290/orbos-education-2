@@ -1,5 +1,5 @@
 import { test, expect, type Page } from './fixtures';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoA11yViolations } from './a11y';
 const dialog = (page: Page) => page.getByRole('dialog');
 const tab = async (page: Page, name: string) => {
   const trigger = page.getByRole('tab', { name, exact: true });
@@ -19,15 +19,7 @@ async function noOverflow(page: Page) {
     true,
   );
 }
-async function axe(page: Page) {
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
-  const result = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    result.violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target) })),
-  ).toEqual([]);
-}
+const axe = (page: Page, label?: string) => expectNoA11yViolations(page, { label });
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-04T12:00:00Z'));
 });
@@ -380,7 +372,8 @@ test('all sections, create form and project detail pass automated accessibility'
   await axe(page);
   const trigger = page.getByRole('button', { name: 'Create Assignment', exact: true });
   await trigger.click();
-  await axe(page);
+  await expect(dialog(page)).toBeVisible();
+  await axe(page, 'Create Assignment dialog');
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
   for (const name of [
@@ -392,7 +385,7 @@ test('all sections, create form and project detail pass automated accessibility'
     'Completed Work',
   ]) {
     await tab(page, name);
-    await axe(page);
+    await axe(page, name);
   }
   await page.goto('/projects/study-companion');
   await axe(page);

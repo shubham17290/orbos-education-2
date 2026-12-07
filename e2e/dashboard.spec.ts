@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoA11yViolations } from './a11y';
 import { courses, navigation } from '../src/data/dashboard';
 
 test.beforeEach(async ({ page }) => {
@@ -191,39 +191,16 @@ test('secondary dashboard controls expose upcoming-feature states', async ({ pag
 for (const theme of ['light', 'dark'] as const) {
   test(`automated accessibility in ${theme} theme`, async ({ page }) => {
     if (theme === 'dark') await page.getByRole('button', { name: 'Switch to dark theme' }).click();
-    const result = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(
-      result.violations.map((item) => ({
-        id: item.id,
-        nodes: item.nodes.map((node) => node.target),
-      })),
-    ).toEqual([]);
+    await expectNoA11yViolations(page, { label: `${theme} theme` });
   });
 }
 
 test('mobile accessibility and action dialog accessibility', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobile = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    mobile.violations.map((item) => ({
-      id: item.id,
-      nodes: item.nodes.map((node) => node.target),
-    })),
-  ).toEqual([]);
+  await expectNoA11yViolations(page, { label: 'dashboard, 390px' });
   await page.getByRole('button', { name: 'Add Course', exact: true }).click();
-  const dialog = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    dialog.violations.map((item) => ({
-      id: item.id,
-      nodes: item.nodes.map((node) => node.target),
-    })),
-  ).toEqual([]);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expectNoA11yViolations(page, { label: 'Add Course dialog' });
   await page.screenshot({ path: 'docs/screenshots/quick-action-dialog.png' });
 });
 

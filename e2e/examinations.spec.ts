@@ -1,5 +1,5 @@
 import { test, expect, type Page } from './fixtures';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoA11yViolations } from './a11y';
 
 const base = '/examinations/gate-cs-2027';
 test.beforeEach(async ({ page }) => {
@@ -26,14 +26,6 @@ async function assertNoOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
-}
-async function cleanAxe(page: Page, scope?: string) {
-  let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
-  if (scope) builder = builder.include(scope);
-  const result = await builder.analyze();
-  expect(
-    result.violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target) })),
-  ).toEqual([]);
 }
 
 for (const width of [1440, 1280, 768, 390])
@@ -390,10 +382,11 @@ test('examination tabs, form and mobile dark state pass automated accessibility'
 }) => {
   test.setTimeout(120_000);
   await page.goto('/examinations');
-  await cleanAxe(page);
+  await expectNoA11yViolations(page, { label: 'examinations list' });
   const trigger = page.getByRole('button', { name: 'Add Examination', exact: true });
   await trigger.click();
-  await cleanAxe(page);
+  await expect(dialog(page)).toBeVisible();
+  await expectNoA11yViolations(page, { label: 'Add Examination dialog' });
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
   await openDetail(page);
@@ -407,12 +400,12 @@ test('examination tabs, form and mobile dark state pass automated accessibility'
     'Performance',
   ]) {
     await page.getByRole('tab', { name: tab, exact: true }).click();
-    await cleanAxe(page);
+    await expectNoA11yViolations(page, { label: tab });
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: /Open profile menu/ }).click();
   await page.getByRole('menuitem', { name: 'Dark appearance', exact: true }).click();
-  await cleanAxe(page);
+  await expectNoA11yViolations(page, { label: 'dark, 390px' });
   await assertNoOverflow(page);
   await page.screenshot({
     path: 'docs/screenshots/phase-04/examinations-dark-mobile.png',

@@ -15,9 +15,12 @@ Orb Education will cover four functional domains:
 | Examination Preparation Management  | `src/features/exams`       | `/exams`       |
 | Assignment & Project Tracking       | `src/features/assignments` | `/assignments` |
 
-> **Status: Phase 01 (frontend dashboard).** Phase 00 architecture, tokens,
-> tooling, and tests are preserved. The dashboard uses illustrative data only;
-> no backend, account, AI integration, or business workflows exist yet.
+> **Status: Phases 00–05 shipped (frontend-only).** All four domains are
+> implemented with illustrative sample data, plus the dashboard, an academic
+> calendar, CI and gated Vercel deployments. State lives in memory, so it
+> resets on reload. There is no backend, account or AI integration yet, and
+> the AI Study Assistant and Settings pages are placeholders. Phase reports are
+> in [`docs/development-reports/`](docs/development-reports/).
 
 ## Tech stack
 

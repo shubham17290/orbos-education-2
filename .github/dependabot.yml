@@ -1,10 +1,22 @@
 version: 2
 updates:
-  # Keep the GitHub Actions used by the CI/CD workflows up to date.
+  # GitHub Actions used by the workflows *and* by the composite setup action
+  # (Dependabot does not look inside .github/actions/* unless listed).
   - package-ecosystem: github-actions
-    directory: /
+    directories: ['/', '/.github/actions/*']
     schedule:
       interval: weekly
     groups:
       github-actions:
         patterns: ['*']
+
+  # npm: one grouped PR per month for minor/patch updates; majors arrive
+  # individually so each can be reviewed (and verified by CI) on its own.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]

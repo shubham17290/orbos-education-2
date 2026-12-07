@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Formatting
         run: npm run format:check
@@ -49,7 +49,7 @@ jobs:
       # GitHub runners can use Playwright's own Chromium (see playwright.config.ts).
       PLAYWRIGHT_USE_BUNDLED_BROWSER: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           playwright: 'true'
@@ -57,12 +57,15 @@ jobs:
         run: npm run build
       - name: Playwright
         run: npx playwright test
-      - name: Upload Playwright traces
-        if: failure()
-        uses: actions/upload-artifact@v4
+      - name: Upload Playwright report and traces
+        # Also on success: a run with flaky (retried) tests is worth inspecting.
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-results
-          path: test-results/
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 7
           if-no-files-found: ignore
 
@@ -89,7 +92,7 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
             echo "::notice title=Preview deploy skipped::Add a VERCEL_TOKEN repository secret to enable deployments (docs/architecture/ci-cd.md)."
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.token.outputs.present == 'true'
       - uses: ./.github/actions/setup
         if: steps.token.outputs.present == 'true'
@@ -134,7 +137,7 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
             echo "::warning title=Production deploy skipped::Add a VERCEL_TOKEN repository secret to enable deployments (docs/architecture/ci-cd.md)."
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.token.outputs.present == 'true'
       - uses: ./.github/actions/setup
         if: steps.token.outputs.present == 'true'
