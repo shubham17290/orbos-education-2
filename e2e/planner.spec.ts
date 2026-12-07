@@ -1,7 +1,6 @@
 import { test, expect, type Page } from './fixtures';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoA11yViolations } from './a11y';
 
-const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const SECTIONS = [
   ['/planner', 'Academic Planner'],
   ['/planner/calendar', 'Academic Calendar'],
@@ -339,16 +338,12 @@ test('planner pages and dialogs have no detectable accessibility violations', as
   for (const [url, heading] of SECTIONS) {
     await visit(page, url);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-    const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-    expect(
-      results.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
-      url,
-    ).toEqual([]);
+    await expectNoA11yViolations(page, { label: url });
   }
   await visit(page, '/planner');
   await page.getByRole('button', { name: 'Add Study Session' }).click();
-  const dialogScan = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-  expect(dialogScan.violations.map((v) => v.id)).toEqual([]);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expectNoA11yViolations(page, { label: 'Add Study Session dialog' });
   await page.keyboard.press('Escape');
 });
 

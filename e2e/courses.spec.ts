@@ -1,7 +1,5 @@
 import { test, expect, type Page } from './fixtures';
-import AxeBuilder from '@axe-core/playwright';
-
-const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+import { expectNoA11yViolations } from './a11y';
 
 /** Navigate and wait until the client bundle has hydrated, so the first click is handled. */
 async function visit(page: Page, url: string) {
@@ -384,21 +382,18 @@ test('course management performs no network writes', async ({ page }) => {
 
 test('course pages and dialogs have no detectable accessibility violations', async ({ page }) => {
   await openCourses(page);
-  let results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoA11yViolations(page, { label: 'courses list' });
 
   await page.getByRole('button', { name: 'Add New Course' }).click();
   await expect(page.getByRole('dialog', { name: 'Add a course' })).toBeVisible();
-  results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoA11yViolations(page, { label: 'Add a course dialog' });
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Add New Course' })).toBeFocused();
 
   for (const tab of ['Overview', 'Curriculum', 'Resources', 'Learning Activity']) {
     await visit(page, '/courses/gate-cs');
     await page.getByRole('tab', { name: new RegExp(`^${tab}`) }).click();
-    results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-    expect(results.violations, tab).toEqual([]);
+    await expectNoA11yViolations(page, { label: tab });
   }
 
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -406,11 +401,6 @@ test('course pages and dialogs have no detectable accessibility violations', asy
     document.documentElement.dataset.theme = 'dark';
     document.documentElement.classList.add('dark');
   });
-  // Links animate colour/background (0.16s). Scanning mid-transition samples
-  // interpolated colours and fails intermittently, so wait for them to settle.
-  await page.evaluate(() =>
-    Promise.all(document.getAnimations().map((animation) => animation.finished)),
-  );
-  results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-  expect(results.violations, 'dark theme').toEqual([]);
+  // Links animate colour/background (0.16s); the helper waits for them to settle.
+  await expectNoA11yViolations(page, { label: 'dark theme' });
 });
