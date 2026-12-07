@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -174,7 +174,9 @@ test('calendar navigates dates, switches views, filters and manages events', asy
 
   await page.getByRole('button', { name: 'Next month' }).click();
   await expect(title).not.toHaveText(month!);
-  await expect(page.locator('.pl-month-cell.is-today')).toHaveCount(0);
+  // Today may still appear among next month's leading out-of-month days (e.g.
+  // Dec 31 in January's grid), but never as one of that month's own days.
+  await expect(page.locator('.pl-month-cell.is-today:not(.is-outside)')).toHaveCount(0);
   await page.getByRole('button', { name: 'Today', exact: true }).click();
   await expect(title).toHaveText(month!);
 

@@ -1,5 +1,8 @@
 # Orb Education
 
+[![CI/CD](https://github.com/shubham17290/orbos-education-2/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shubham17290/orbos-education-2/actions/workflows/ci.yml)
+[![E2E date robustness](https://github.com/shubham17290/orbos-education-2/actions/workflows/e2e-dates.yml/badge.svg)](https://github.com/shubham17290/orbos-education-2/actions/workflows/e2e-dates.yml)
+
 **Education & Learning Management module of Orb OS.**
 Project 02 (Education & Career Development System) · Module 01
 
@@ -53,6 +56,18 @@ npm run dev                  # http://localhost:3000
 | `npm test`           | Run unit tests once (Vitest)                               |
 | `npm run test:watch` | Run Vitest in watch mode                                   |
 | `npm run verify`     | typecheck → lint → test → build (run before committing)    |
+| `npm run test:e2e`   | Production build + Playwright E2E and axe accessibility    |
+
+## CI/CD
+
+Every pull request and every push to `main` runs **GitHub Actions**: one job
+for formatting, typecheck, lint, unit tests and build, and one for the
+Playwright + axe E2E suite. **Vercel** deploys happen only after both pass: a
+preview for each PR, and production for `main` followed by a smoke test. A
+weekly workflow reruns E2E under simulated dates (month ends, leap day, …).
+
+One-time setup (a `VERCEL_TOKEN` secret and required status checks) and all
+details are in [`docs/architecture/ci-cd.md`](docs/architecture/ci-cd.md).
 
 ## Project layout (short)
 

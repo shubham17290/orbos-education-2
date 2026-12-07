@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 const dialog = (page: Page) => page.getByRole('dialog');
 const tab = async (page: Page, name: string) => {

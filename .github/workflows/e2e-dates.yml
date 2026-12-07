@@ -1,0 +1,55 @@
+name: E2E date robustness
+
+# Sample data is generated relative to "today", so a test can pass on the day
+# it was written and fail on another (this caught a month-boundary bug in the
+# planner calendar test). This workflow runs the full E2E suite with the
+# browser clock set to a range of tricky dates. See e2e/fixtures.ts.
+
+on:
+  schedule:
+    - cron: '30 2 * * 1' # Mondays 02:30 UTC (08:00 IST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  PLAYWRIGHT_USE_BUNDLED_BROWSER: '1'
+
+jobs:
+  e2e:
+    name: E2E as of ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Sunday (week end)
+            fake-now: '2027-01-03T10:00:00'
+          - label: Monday after February (week + month start)
+            fake-now: '2027-03-01T10:00:00'
+          - label: Thursday Dec 31 (month + year end)
+            fake-now: '2026-12-31T10:00:00'
+          - label: Leap day 2028
+            fake-now: '2028-02-29T10:00:00'
+    env:
+      E2E_FAKE_NOW: ${{ matrix.fake-now }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          playwright: 'true'
+      - name: Production build
+        run: npm run build
+      - name: Playwright (E2E_FAKE_NOW=${{ matrix.fake-now }})
+        run: npx playwright test
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results-${{ strategy.job-index }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
