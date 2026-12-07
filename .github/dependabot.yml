@@ -20,3 +20,18 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Types must match the Node runtime major in .nvmrc (22); newer types
+      # would accept APIs that crash at runtime. Bump together with .nvmrc.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # TypeScript 7 is blocked by typescript-eslint (peer: typescript <6.1).
+      # Remove once typescript-eslint supports it (closed #11).
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Local-only browser fallback (CI uses Playwright's own Chromium, so CI
+      # cannot validate it). 158 broke Playwright 1.65 contexts locally (#13);
+      # upgrade manually and run the E2E suite without
+      # PLAYWRIGHT_USE_BUNDLED_BROWSER (delete /tmp/chromium first: it is cached).
+      - dependency-name: '@sparticuz/chromium'
+        update-types: [version-update:semver-major]
