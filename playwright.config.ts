@@ -29,7 +29,11 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   fullyParallel: false,
   workers: 1,
-  reporter: 'list',
+  // In CI: one retry so a flaky test is reported as "flaky" instead of failing
+  // the run outright; `github` turns failures and flakes into annotations on the
+  // PR / run (readable without downloading artifacts); `html` is uploaded.
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
   timeout: 30_000,
   use: {
     baseURL: 'http://localhost:4173',
