@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from 'react';
 import { DashboardShell } from '@/components/layout/dashboard-shell';
 import { CoursesProvider } from '@/features/courses';
 import { PlannerProvider } from '@/features/planner';
-import '@/styles.css';
+import '@/app/styles.css';
 import { AssignmentsProvider } from '@/features/assignments';
 import { CalendarSourcesProvider } from '@/components/calendar/calendar-sources';
 import { ExaminationsProvider } from '@/features/exams';

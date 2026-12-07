@@ -10,7 +10,7 @@ import { getCourseSections } from '../lib/progress';
 import { topicFormSchema, type TopicFormValues } from '../schemas';
 import { useCourses } from '../state/courses-context';
 import { CourseDialog } from './course-dialog';
-import { fieldA11y, FormField } from './form-field';
+import { fieldA11y, FormField } from '@/components/ui/form-field';
 
 export function TopicFormDialog({
   courseId,

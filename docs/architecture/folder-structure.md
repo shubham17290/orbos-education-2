@@ -16,15 +16,16 @@ orbos-education-2/
 ├── package.json                 (exists)
 ├── tsconfig.json                (exists) strict, `@/*` → `src/*`
 ├── vitest.config.mts            (exists)
-├── playwright.config.ts         (planned)
-├── e2e/                         (planned) Playwright specs
+├── playwright.config.ts         (exists)
+├── e2e/                         (exists) Playwright specs
 ├── supabase/                    (planned) migrations/, seed.sql, config.toml
 ├── public/                      (planned) static assets
 ├── docs/
 │   ├── architecture/
 │   │   ├── overview.md          (exists)
 │   │   ├── folder-structure.md  (exists)
-│   │   └── design-system.md     (exists)
+│   │   ├── design-system.md     (exists)
+│   │   └── public-api.md        (exists) stable feature/route API contract
 │   ├── requirements/
 │   │   └── module-scope.md      (exists)
 │   └── development-reports/

@@ -1,7 +1,7 @@
 /*
  * Academic Planning & Study Schedules (Phase 03).
  *
- * Builds on the Phase 01 tokens in src/styles.css (--surface, --text,
+ * Builds on the Phase 01 tokens in src/app/styles.css (--surface, --text,
  * --dashboard-muted, --dashboard-border, --green, --soft-green, --bg …) and
  * reuses the Phase 02 `cm-` primitives (dialogs, fields, chips, empty state).
  * Every selector here is prefixed `pl-` so nothing leaks into other modules.

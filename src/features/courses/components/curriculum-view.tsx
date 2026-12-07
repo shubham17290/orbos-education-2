@@ -7,7 +7,7 @@ import { pluralize } from '../lib/format';
 import type { CourseProgress } from '../lib/progress';
 import type { LearningResource } from '../types';
 import { useCourseDetail } from './course-detail-context';
-import { EmptyState } from './empty-state';
+import { EmptyState } from '@/components/ui/empty-state';
 import { SectionItem } from './section-item';
 
 /** Curriculum tab: Course → Sections → Topics, with expand / collapse. */

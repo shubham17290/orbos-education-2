@@ -8,7 +8,7 @@ import { pluralize } from '../lib/format';
 import { getCourseProgress } from '../lib/progress';
 import { useCourses } from '../state/courses-context';
 import type { Course } from '../types';
-import { ConfirmDialog } from './confirm-dialog';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 /** Defer opening a dialog until the menu has closed and returned focus. */
 export const afterMenuClose = (callback: () => void) => window.setTimeout(callback, 0);

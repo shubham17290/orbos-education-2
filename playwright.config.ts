@@ -25,7 +25,7 @@ if (
   libraryPath = `${join(libs, 'lib')}:${libraryPath}`;
 }
 export default defineConfig({
-  testDir: './tests',
+  testDir: './e2e',
   testMatch: '**/*.spec.ts',
   fullyParallel: false,
   workers: 1,

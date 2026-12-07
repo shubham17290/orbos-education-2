@@ -10,7 +10,7 @@ import { getCourseSections, getSectionTopics } from '../lib/progress';
 import { resourceFormSchema, type ResourceFormValues } from '../schemas';
 import { useCourses } from '../state/courses-context';
 import { CourseDialog } from './course-dialog';
-import { fieldA11y, FormField } from './form-field';
+import { fieldA11y, FormField } from '@/components/ui/form-field';
 
 const LINK_TYPES: readonly string[] = LINK_RESOURCE_TYPES;
 

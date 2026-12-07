@@ -16,10 +16,10 @@ export { CATEGORY_LABELS, COURSE_CATEGORIES } from './constants';
  * dialogs, forms, confirmations and the session disclosure look and behave
  * identically across features instead of being duplicated.
  */
-export { ConfirmDialog } from './components/confirm-dialog';
+export { ConfirmDialog } from '@/components/ui/confirm-dialog';
 export { CourseDialog as FeatureFormDialog } from './components/course-dialog';
-export { EmptyState } from './components/empty-state';
-export { FormField, fieldA11y } from './components/form-field';
+export { EmptyState } from '@/components/ui/empty-state';
+export { FormField, fieldA11y } from '@/components/ui/form-field';
 export { SessionNote } from './components/session-note';
 export {
   calculatePercent,

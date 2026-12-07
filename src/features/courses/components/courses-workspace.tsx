@@ -16,7 +16,7 @@ import { CourseFilters, type CourseView } from './course-filters';
 import { CourseGrid } from './course-grid';
 import { CourseList } from './course-list';
 import { CourseStats } from './course-stats';
-import { EmptyState } from './empty-state';
+import { EmptyState } from '@/components/ui/empty-state';
 import { LearningHistory } from './learning-history';
 import { SessionNote } from './session-note';
 
