@@ -3,7 +3,7 @@ name: E2E date robustness
 # Sample data is generated relative to "today", so a test can pass on the day
 # it was written and fail on another (this caught a month-boundary bug in the
 # planner calendar test). This workflow runs the full E2E suite with the
-# browser clock set to a range of tricky dates. See tests/fixtures.ts.
+# browser clock set to a range of tricky dates. See e2e/fixtures.ts.
 
 on:
   schedule:

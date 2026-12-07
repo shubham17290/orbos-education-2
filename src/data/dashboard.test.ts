@@ -9,7 +9,7 @@ import {
   recentActivity,
   studyWeek,
   weeklyTotal,
-} from '../src/data/dashboard';
+} from './dashboard';
 
 describe('illustrative dashboard data', () => {
   it('calculates course completion, including an empty course', () => {

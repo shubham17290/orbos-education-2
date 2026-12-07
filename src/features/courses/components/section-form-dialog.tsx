@@ -7,7 +7,7 @@ import type { Id } from '@/types';
 import { sectionFormSchema, type SectionFormValues } from '../schemas';
 import { useCourses } from '../state/courses-context';
 import { CourseDialog } from './course-dialog';
-import { fieldA11y, FormField } from './form-field';
+import { fieldA11y, FormField } from '@/components/ui/form-field';
 
 export function SectionFormDialog({
   courseId,

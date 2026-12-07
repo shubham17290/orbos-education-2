@@ -19,7 +19,7 @@ push to main ─┬─ checks ─┐
 | `.github/scripts/vercel-deploy.sh` | `vercel link → pull → build → deploy --prebuilt`, used by both deploy jobs    |
 | `.github/dependabot.yml`           | Weekly updates for the GitHub Actions used above                              |
 | `vercel.json`                      | Disables Vercel's own Git auto-deploys, so only CI deploys                    |
-| `tests/fixtures.ts`                | Playwright `test` with optional date simulation (`E2E_FAKE_NOW`)              |
+| `e2e/fixtures.ts`                  | Playwright `test` with optional date simulation (`E2E_FAKE_NOW`)              |
 
 ## 1. Continuous integration (`ci.yml`)
 
@@ -118,9 +118,9 @@ an assertion can pass on the day it was written and fail on another. This
 happened: the planner calendar test assumed next month's grid never shows
 today. That is false during the last partial week of most months (e.g. Dec 31
 appears in January's grid), so CI would have failed on several days every
-month. The fix lives in `tests/planner.spec.ts`.
+month. The fix lives in `e2e/planner.spec.ts`.
 
-`tests/fixtures.ts` exports the `test` used by every spec. When
+`e2e/fixtures.ts` exports the `test` used by every spec. When
 `E2E_FAKE_NOW` is set, each page's clock starts at that moment and keeps
 ticking (so timers still work). Without it, nothing changes. An invalid value
 fails fast.

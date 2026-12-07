@@ -19,7 +19,7 @@ import { courseFormSchema, type CourseFormValues } from '../schemas';
 import { useCourses, type CourseFormRequest } from '../state/courses-context';
 import { CourseDialog } from './course-dialog';
 import { COURSE_ICON_COMPONENTS, CourseVisual } from './course-visual';
-import { fieldA11y, FormField } from './form-field';
+import { fieldA11y, FormField } from '@/components/ui/form-field';
 import { SessionNote } from './session-note';
 
 interface CourseFormDialogProps {

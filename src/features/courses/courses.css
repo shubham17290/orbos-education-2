@@ -1,7 +1,7 @@
 /*
  * Learning & Course Management (Phase 02).
  *
- * Builds on the Phase 01 visual system in src/styles.css: same tokens
+ * Builds on the Phase 01 visual system in src/app/styles.css: same tokens
  * (--surface, --text, --dashboard-muted, --dashboard-border, --green,
  * --soft-green, --bg, tone classes) and shared classes (panel, stat-card,
  * course-card, badge, button, dropdown, dialog-content, input-field).

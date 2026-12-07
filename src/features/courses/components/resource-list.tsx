@@ -25,7 +25,7 @@ import { isSafeHttpUrl } from '../schemas';
 import type { LearningResource, ResourceType } from '../types';
 import { afterMenuClose } from './course-actions-menu';
 import { useCourseDetail } from './course-detail-context';
-import { EmptyState } from './empty-state';
+import { EmptyState } from '@/components/ui/empty-state';
 
 const typeIcons: Record<ResourceType, LucideIcon> = {
   video: PlayCircle,

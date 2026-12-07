@@ -15,7 +15,7 @@ import {
 import Link from 'next/link';
 import { ACTIVITY_LABELS } from '../constants';
 import type { ActivityType, Course, LearningActivity } from '../types';
-import { EmptyState } from './empty-state';
+import { EmptyState } from '@/components/ui/empty-state';
 import { LocalTime } from './local-time';
 
 const activityIcons: Record<ActivityType, { icon: LucideIcon; tone: string }> = {
