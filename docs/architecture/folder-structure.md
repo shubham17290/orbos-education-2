@@ -1,6 +1,6 @@
 # Folder Structure
 
-Legend: **(exists)** created in Phase 00 · *(planned)* created when first needed.
+Legend: **(exists)** created in Phase 00 · _(planned)_ created when first needed.
 
 ```
 orbos-education-2/
@@ -12,12 +12,14 @@ orbos-education-2/
 ├── .nvmrc                       (exists) Node 22
 ├── components.json              (exists) shadcn/ui CLI configuration
 ├── eslint.config.mjs            (exists) flat config + feature-boundary rule
+├── .github/                     (exists) CI/CD workflows, setup action, deploy script
+├── vercel.json                  (exists) disables Vercel Git auto-deploys
 ├── next.config.ts               (exists)
 ├── package.json                 (exists)
 ├── tsconfig.json                (exists) strict, `@/*` → `src/*`
 ├── vitest.config.mts            (exists)
 ├── playwright.config.ts         (exists)
-├── e2e/                         (exists) Playwright specs
+├── e2e/                         (exists) Playwright specs + date fixture
 ├── supabase/                    (planned) migrations/, seed.sql, config.toml
 ├── public/                      (planned) static assets
 ├── docs/
@@ -25,7 +27,8 @@ orbos-education-2/
 │   │   ├── overview.md          (exists)
 │   │   ├── folder-structure.md  (exists)
 │   │   ├── design-system.md     (exists)
-│   │   └── public-api.md        (exists) stable feature/route API contract
+│   │   ├── public-api.md        (exists) stable feature/route API contract
+│   │   └── ci-cd.md             (exists) CI/CD + Vercel deployment guide
 │   ├── requirements/
 │   │   └── module-scope.md      (exists)
 │   └── development-reports/
@@ -84,16 +87,16 @@ src/features/<feature>/
 
 ## Naming conventions
 
-| Item                    | Convention                         | Example                       |
-| ----------------------- | ---------------------------------- | ----------------------------- |
-| Files & folders         | kebab-case                         | `course-card.tsx`             |
-| React components        | PascalCase export                  | `export function CourseCard`  |
-| Hooks                   | `use-` file, `useX` export         | `use-study-timer.ts`          |
-| Zod schemas             | `xSchema`, type `X`                | `courseSchema`, `Course`      |
-| Server Actions          | verb-noun + `Action`               | `createCourseAction`          |
-| Tests                   | `*.test.ts(x)` next to the source  | `utils.test.ts`               |
-| E2E specs               | `e2e/<flow>.spec.ts`               | `e2e/create-course.spec.ts`   |
-| Route segments          | lowercase, kebab-case, plural nouns| `/courses/[courseId]`         |
+| Item             | Convention                          | Example                      |
+| ---------------- | ----------------------------------- | ---------------------------- |
+| Files & folders  | kebab-case                          | `course-card.tsx`            |
+| React components | PascalCase export                   | `export function CourseCard` |
+| Hooks            | `use-` file, `useX` export          | `use-study-timer.ts`         |
+| Zod schemas      | `xSchema`, type `X`                 | `courseSchema`, `Course`     |
+| Server Actions   | verb-noun + `Action`                | `createCourseAction`         |
+| Tests            | `*.test.ts(x)` next to the source   | `utils.test.ts`              |
+| E2E specs        | `e2e/<flow>.spec.ts`                | `e2e/create-course.spec.ts`  |
+| Route segments   | lowercase, kebab-case, plural nouns | `/courses/[courseId]`        |
 
 ## Phase 04 additions
 
